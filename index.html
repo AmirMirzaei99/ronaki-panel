@@ -405,7 +405,7 @@
 <body>
 
 <div class="topbar">
-  <div><h1>پنل مدیریتی روناکی</h1></div>
+  <div><h1>پنل مدیریتی روناکی <small style="font-size:10.5px; opacity:0.75; font-weight:400;">v2.6</small></h1></div>
   <div id="userBadge" class="user-badge">در حال اتصال...</div>
 </div>
 
@@ -979,81 +979,123 @@
       .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   }
 
-  // تبدیل و یکسان‌سازی هر نوع فرمت تاریخ (رشته شمسی، یا تاریخ تبدیل‌شده توسط گوگل‌شیت)
-  function normalizeJalaliDate(str) {
-    if (!str) return '';
+  // استخراج تاریخ شمسی از شناسه تراکنش (TX-17...) به عنوان پشتیبان قطعی
+  function jalaliDateFromTxId(idStr) {
+    const m = String(idStr || '').match(/TX-(\d{12,14})/);
+    if (!m) return '';
+    const dt = new Date(Number(m[1]));
+    if (isNaN(dt.getTime())) return '';
+    const [jy, jm, jd] = gregorianToJalali(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    if (jy < 1350 || jy > 1450) return '';
+    return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+  }
+
+  // تبدیل و یکسان‌سازی هر نوع فرمت تاریخ (رشته شمسی، تاریخ تبدیل‌شده توسط گوگل‌شیت، فرمت آمریکایی، عدد سریال و پشتیبان شناسه)
+  function normalizeJalaliDate(str, fallbackId = '') {
     const clean = toEnDigits(str).trim();
 
-    // ۱. فرمت رایج عددی: 1405/09/26 یا 1405-09-26 یا 26/09/1405
-    let m = clean.match(/^(\d{1,4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,4})$/);
-    if (m) {
-      let a = Number(m[1]), b = Number(m[2]), c = Number(m[3]);
-      let y, mo, d;
-      if (a >= 1000) { y = a; mo = b; d = c; }
-      else if (c >= 1000) { d = a; mo = b; y = c; }
-      else return '';
-      if (y >= 1700) {
-        const [jy, jm, jd] = gregorianToJalali(y, mo, d);
-        return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
-      }
-      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
-        return `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
-      }
-    }
-
-    // ۲. فرمت ISO (مثل 1405-09-26T... یا 2026-12-17T...)
-    m = clean.match(/^(\d{4})-(\d{2})-(\d{2})T/);
-    if (m) {
-      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
-      if (y >= 1700) {
-        const [jy, jm, jd] = gregorianToJalali(y, mo, d);
-        return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
-      }
-      return `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
-    }
-
-    // ۳. فرمت Date.toString گوگل‌شیت (مثل "Sat Sep 26 1405 00:00:00 GMT+0325 ..." یا "26 Sep 1405")
-    let y = 0, mo = 0, d = 0;
-    m = clean.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+(\d{1,2})[\s,]+(\d{4})\b/i);
-    if (m) {
-      mo = EN_MONTH_MAP[m[1].slice(0, 3).toLowerCase()];
-      d = Number(m[2]);
-      y = Number(m[3]);
-    } else {
-      m = clean.match(/\b(\d{1,2})[\s,]+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+(\d{4})\b/i);
+    if (clean) {
+      // ۱. فرمت عددی (با یا بدون ساعت در ادامه): 1405/09/26 یا 26/09/1405 یا 9/26/1405
+      let m = clean.match(/^(\d{1,4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,4})(?:\s|$|T)/);
       if (m) {
-        d = Number(m[1]);
-        mo = EN_MONTH_MAP[m[2].slice(0, 3).toLowerCase()];
+        const a = Number(m[1]), b = Number(m[2]), c = Number(m[3]);
+        let y = 0, mo = 0, d = 0;
+        if (a >= 1000) {
+          y = a; mo = b; d = c;
+          if (mo > 12 && d <= 12) { const tmp = mo; mo = d; d = tmp; }
+        } else if (c >= 1000) {
+          y = c;
+          // تشخیص خودکار MM/DD/YYYY در برابر DD/MM/YYYY
+          if (b > 12 && a <= 12) { mo = a; d = b; }
+          else { d = a; mo = b; }
+        }
+        if (y >= 1700 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+          const [jy, jm, jd] = gregorianToJalali(y, mo, d);
+          return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+        }
+        if (y >= 1300 && y <= 1500 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+          return `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+        }
+      }
+
+      // ۲. فرمت Date.toString گوگل‌شیت (مثل "Sat Sep 26 1405 00:00:00 GMT+0325 ..." یا "26 Sep 1405")
+      let y = 0, mo = 0, d = 0;
+      m = clean.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+(\d{1,2})[\s,]+(\d{4})\b/i);
+      if (m) {
+        mo = EN_MONTH_MAP[m[1].slice(0, 3).toLowerCase()];
+        d = Number(m[2]);
         y = Number(m[3]);
+      } else {
+        m = clean.match(/\b(\d{1,2})[\s,]+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+(\d{4})\b/i);
+        if (m) {
+          d = Number(m[1]);
+          mo = EN_MONTH_MAP[m[2].slice(0, 3).toLowerCase()];
+          y = Number(m[3]);
+        }
+      }
+
+      if (y && mo && d) {
+        if (y >= 1700) {
+          const [jy, jm, jd] = gregorianToJalali(y, mo, d);
+          return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+        }
+        if (y >= 1300 && y <= 1500) {
+          // اصلاح اختلاف چنددقیقه‌ای منطقه زمانی قدیمی ایران (مثل 23:55 روز قبل)
+          const timeMatch = clean.match(/\b(\d{2}):(\d{2}):(\d{2})\b/);
+          if (timeMatch && Number(timeMatch[1]) === 23 && Number(timeMatch[2]) >= 50) {
+            const dt = new Date(Date.UTC(y, mo - 1, d) + 86400000);
+            y = dt.getUTCFullYear();
+            mo = dt.getUTCMonth() + 1;
+            d = dt.getUTCDate();
+          }
+          return `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+        }
+      }
+
+      // ۳. فرمت نام ماه فارسی (مثل "26 آذر 1405")
+      for (let i = 1; i <= 12; i++) {
+        const mn = JALALI_MONTH_NAMES[i];
+        if (clean.includes(mn)) {
+          const ymMatch = clean.match(/(\d{4})/);
+          const dayMatch = clean.match(/\b(\d{1,2})\b/);
+          if (ymMatch) {
+            const jy = Number(ymMatch[1]);
+            const jd = dayMatch ? Math.min(Number(dayMatch[1]), 31) : 1;
+            if (jy >= 1300 && jy <= 1500) {
+              return `${jy}/${String(i).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+            }
+          }
+        }
+      }
+
+      // ۴. عدد سریال تاریخ گوگل‌شیت (مثلاً 46373)
+      if (/^-?\d+(\.\d+)?$/.test(clean)) {
+        const serial = Number(clean);
+        if (serial > 30000 && serial < 70000) {
+          const dt = new Date(Date.UTC(1899, 11, 30) + Math.round(serial) * 86400000);
+          const [jy, jm, jd] = gregorianToJalali(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+          return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+        }
       }
     }
 
-    if (y && mo && d) {
-      if (y >= 1700) {
-        const [jy, jm, jd] = gregorianToJalali(y, mo, d);
-        return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
-      }
-      // اصلاح اختلاف ۴ دقیقه‌ای منطقه زمانی قدیمی ایران در سال‌های شمسی (مثلاً 23:55:44 روز قبل)
-      const timeMatch = clean.match(/\b(\d{2}):(\d{2}):(\d{2})\b/);
-      if (timeMatch && Number(timeMatch[1]) === 23 && Number(timeMatch[2]) >= 50) {
-        const dt = new Date(Date.UTC(y, mo - 1, d) + 86400000);
-        y = dt.getUTCFullYear();
-        mo = dt.getUTCMonth() + 1;
-        d = dt.getUTCDate();
-      }
-      return `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+    // ۵. پشتیبان قطعی از روی زمان واقعی ثبت تراکنش در شناسه (TX-timestamp)
+    if (fallbackId) {
+      return jalaliDateFromTxId(fallbackId);
     }
 
     return '';
   }
 
-  function normalizeJalaliMonth(monthStr, fallbackDateStr) {
-    const normDate = normalizeJalaliDate(fallbackDateStr);
+  function normalizeJalaliMonth(monthStr, fallbackDateStr, fallbackId = '') {
+    const normDate = normalizeJalaliDate(fallbackDateStr, '');
     if (normDate) return normDate.slice(0, 7);
     const clean = toEnDigits(monthStr).trim();
     const m = clean.match(/^(\d{4})[\/\-](\d{1,2})$/);
-    if (m) return `${m[1]}/${m[2].padStart(2, '0')}`;
-    const fromDate = normalizeJalaliDate(clean);
+    if (m && Number(m[1]) >= 1300 && Number(m[1]) <= 1500) {
+      return `${m[1]}/${m[2].padStart(2, '0')}`;
+    }
+    const fromDate = normalizeJalaliDate(clean, fallbackId);
     return fromDate ? fromDate.slice(0, 7) : '';
   }
 
@@ -1135,10 +1177,11 @@
       paidDate: inv.paidDate ? (normalizeJalaliDate(inv.paidDate) || inv.paidDate) : ''
     }));
     STATE.transactions = (data.transactions || []).map(t => {
-      const cleanDate = normalizeJalaliDate(t.jalaliDate);
-      const cleanMonth = normalizeJalaliMonth(t.jalaliMonth, cleanDate || t.jalaliDate);
+      const cleanDate = normalizeJalaliDate(t.jalaliDate, t.id);
+      const cleanMonth = normalizeJalaliMonth(t.jalaliMonth, cleanDate || t.jalaliDate, t.id);
       return {
         ...t,
+        _rawDate: t.jalaliDate,
         jalaliDate: cleanDate || t.jalaliDate,
         jalaliMonth: cleanMonth
       };
@@ -1531,6 +1574,19 @@
     renderFinance();
   }
 
+  function jumpToMonth(ym) {
+    STATE.financePeriod = 'month';
+    STATE.selectedMonth = ym;
+    STATE.periodOffset = 0;
+    ['1m', '3m', '6m', '12m', 'all'].forEach(p => {
+      const btn = document.getElementById('per-' + p);
+      if (btn) btn.classList.remove('active');
+    });
+    const sel = document.getElementById('financeMonthFilter');
+    if (sel) sel.value = [...sel.options].some(o => o.value === ym) ? ym : '';
+    renderFinance();
+  }
+
   function onSelectSpecificMonth() {
     const val = document.getElementById('financeMonthFilter').value;
     if (!val) {
@@ -1642,7 +1698,7 @@
 
     if (range.startDate && range.endDate) {
       list = STATE.transactions.filter(t => {
-        const d = normalizeJalaliDate(t.jalaliDate);
+        const d = normalizeJalaliDate(t.jalaliDate, t.id);
         if (d) return d >= range.startDate && d <= range.endDate;
         const m = t.jalaliMonth;
         if (m) return m >= range.startDate.slice(0, 7) && m <= range.endDate.slice(0, 7);
@@ -1836,7 +1892,22 @@
     const isAdmin = STATE.currentUser && STATE.currentUser.accessLevel === 'admin';
     const listEl = document.getElementById('transactionsList');
     if (!filtered.length) {
-      listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:10px;">در این بازه تراکنشی ثبت نشده است.</div>';
+      if (STATE.transactions.length > 0 && STATE.financePeriod !== 'all') {
+        const availMonths = [...new Set(STATE.transactions.map(t => t.jalaliMonth).filter(Boolean))].sort().reverse();
+        const buttonsHtml = availMonths.slice(0, 4).map(m =>
+          `<button class="btn btn-outline btn-sm" style="margin:3px;" onclick="jumpToMonth('${m}')">${formatJalaliMonthLabel(m)}</button>`
+        ).join('');
+        listEl.innerHTML = `
+          <div style="text-align:center; color:var(--muted); padding:10px;">
+            <div>در این بازه تراکنشی ثبت نشده است.</div>
+            ${availMonths.length
+              ? `<div style="margin-top:8px; font-size:12px; color:var(--text);">تراکنش‌های شما در این ماه‌ها ثبت شده‌اند (برای مشاهده بزنید):</div><div style="margin-top:6px;">${buttonsHtml}</div>`
+              : `<div style="margin-top:6px; font-size:11px;">تاریخ خام ثبت‌شده در شیت: <span dir="ltr">${String(STATE.transactions[0]._rawDate || 'خالی')}</span></div>`
+            }
+          </div>`;
+      } else {
+        listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:10px;">در این بازه تراکنشی ثبت نشده است.</div>';
+      }
       return;
     }
     listEl.innerHTML = filtered.slice(0, 80).map(t => `
