@@ -1012,15 +1012,34 @@
       return `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
     }
 
-    // ۳. فرمت Date.toString گوگل‌شیت (مثل "Sat Sep 26 1405 00:00:00 GMT+0325 ...")
-    m = clean.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(\d{4})/i);
+    // ۳. فرمت Date.toString گوگل‌شیت (مثل "Sat Sep 26 1405 00:00:00 GMT+0325 ..." یا "26 Sep 1405")
+    let y = 0, mo = 0, d = 0;
+    m = clean.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+(\d{1,2})[\s,]+(\d{4})\b/i);
     if (m) {
-      const mo = EN_MONTH_MAP[m[1].toLowerCase()];
-      const d = Number(m[2]);
-      const y = Number(m[3]);
+      mo = EN_MONTH_MAP[m[1].slice(0, 3).toLowerCase()];
+      d = Number(m[2]);
+      y = Number(m[3]);
+    } else {
+      m = clean.match(/\b(\d{1,2})[\s,]+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+(\d{4})\b/i);
+      if (m) {
+        d = Number(m[1]);
+        mo = EN_MONTH_MAP[m[2].slice(0, 3).toLowerCase()];
+        y = Number(m[3]);
+      }
+    }
+
+    if (y && mo && d) {
       if (y >= 1700) {
         const [jy, jm, jd] = gregorianToJalali(y, mo, d);
         return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+      }
+      // اصلاح اختلاف ۴ دقیقه‌ای منطقه زمانی قدیمی ایران در سال‌های شمسی (مثلاً 23:55:44 روز قبل)
+      const timeMatch = clean.match(/\b(\d{2}):(\d{2}):(\d{2})\b/);
+      if (timeMatch && Number(timeMatch[1]) === 23 && Number(timeMatch[2]) >= 50) {
+        const dt = new Date(Date.UTC(y, mo - 1, d) + 86400000);
+        y = dt.getUTCFullYear();
+        mo = dt.getUTCMonth() + 1;
+        d = dt.getUTCDate();
       }
       return `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
     }
