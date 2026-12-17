@@ -1257,18 +1257,18 @@
     try {
       const meta = populateInvoicePaper();
       const canvas = await renderInvoiceToCanvas();
-      const pngBase64 = canvas.toDataURL('image/png');
+      const pngBase64 = canvas.toDataURL('image/png').split(',').pop().replace(/\s/g, '');
 
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
       const pdfW = pdf.internal.pageSize.getWidth();
       const pdfH = pdf.internal.pageSize.getHeight();
-      const imgH = (canvas.height * pdfW) / canvas.width;
-      const finalH = Math.min(imgH, pdfH);
-      const finalW = (canvas.width * finalH) / canvas.height;
+      const ratio = Math.min((pdfW - 8) / canvas.width, (pdfH - 8) / canvas.height);
+      const finalW = canvas.width * ratio;
+      const finalH = canvas.height * ratio;
       const offsetX = (pdfW - finalW) / 2;
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', offsetX, 2, finalW, finalH - 4);
-      const pdfBase64 = pdf.output('datauristring');
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', offsetX, 4, finalW, finalH);
+      const pdfBase64 = pdf.output('datauristring').split(',').pop().replace(/\s/g, '');
 
       const res = await apiCall({
         action: 'issue_invoice',
