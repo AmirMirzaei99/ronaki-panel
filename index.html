@@ -6,9 +6,9 @@
   <title>پنل مدیریتی و فاکتورساز روناکی</title>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
 
   <style>
@@ -899,4 +899,899 @@
       days = (days - 1) % 365;
     }
     const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
-    const jd = 1 + ((days
+    const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+    return [jy, jm, jd];
+  }
+
+  function getTodayJalaliParts() {
+    const now = new Date();
+    return gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  }
+
+  function getTodayJalali() {
+    const [jy, jm, jd] = getTodayJalaliParts();
+    return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+  }
+
+  function subtractJalaliMonths(jy, jm, jd, monthsBack) {
+    const total = jy * 12 + (jm - 1) - monthsBack;
+    const ny = Math.floor(total / 12);
+    const nm = (total % 12) + 1;
+    const maxDay = nm <= 6 ? 31 : (nm <= 11 ? 30 : 29);
+    const nd = Math.min(jd, maxDay);
+    return `${ny}/${String(nm).padStart(2, '0')}/${String(nd).padStart(2, '0')}`;
+  }
+
+  function toEnDigits(str) {
+    return String(str ?? '')
+      .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  }
+
+  function normalizeJalaliDate(str) {
+    const clean = toEnDigits(str).trim();
+    const parts = clean.split('/');
+    if (parts.length !== 3) return '';
+    return `${parts[0].padStart(4, '0')}/${parts[1].padStart(2, '0')}/${parts[2].padStart(2, '0')}`;
+  }
+
+  function toFaDigits(str) {
+    return String(str ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
+
+  function fmtFa(num) {
+    return toFaDigits(Math.round(Number(num) || 0).toLocaleString('en-US'));
+  }
+
+  function numberToPersianWords(num) {
+    num = Math.round(Number(num) || 0);
+    if (num === 0) return 'صفر ریال';
+    const ones = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+    const teens = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+    const tens = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+    const hundreds = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+    const scales = ['', 'هزار', 'میلیون', 'میلیارد', 'تریلیون'];
+
+    function chunkToWords(n) {
+      const parts = [];
+      const h = Math.floor(n / 100);
+      const rem = n % 100;
+      if (h > 0) parts.push(hundreds[h]);
+      if (rem >= 10 && rem < 20) {
+        parts.push(teens[rem - 10]);
+      } else {
+        const t = Math.floor(rem / 10);
+        const o = rem % 10;
+        if (t > 0) parts.push(tens[t]);
+        if (o > 0) parts.push(ones[o]);
+      }
+      return parts.join(' و ');
+    }
+
+    const groups = [];
+    let scaleIdx = 0;
+    while (num > 0) {
+      const chunk = num % 1000;
+      if (chunk > 0) {
+        const words = chunkToWords(chunk);
+        groups.unshift(scales[scaleIdx] ? `${words} ${scales[scaleIdx]}` : words);
+      }
+      num = Math.floor(num / 1000);
+      scaleIdx++;
+    }
+    return groups.join(' و ') + ' ریال';
+  }
+
+  // ================= ارتباط با سرور گوگل =================
+  async function apiCall(payload, loadingMsg = 'در حال پردازش...') {
+    showLoading(loadingMsg);
+    try {
+      const initData = tg ? tg.initData : '';
+      if (!initData) {
+        throw new Error('لطفاً این مینی‌اپ را از داخل ربات تلگرام باز کنید.');
+      }
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, initData })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'خطا در ارتباط با سرور');
+      return data;
+    } finally {
+      hideLoading();
+    }
+  }
+
+  function applyBootstrap(data) {
+    STATE.currentUser = data.currentUser;
+    STATE.products = data.products || [];
+    STATE.nextSerial = data.nextSerial || '09214301';
+    STATE.invoices = data.invoices || [];
+    STATE.transactions = data.transactions || [];
+    STATE.stockLogs = data.stockLogs || [];
+    STATE.users = data.users || [];
+
+    const u = STATE.currentUser;
+    document.getElementById('userBadge').textContent = `${u.name} (${u.roleTitle})`;
+
+    const isAdmin = u.accessLevel === 'admin';
+    const isStaff = u.accessLevel === 'staff';
+    document.getElementById('navUsersBtn').style.display = isAdmin ? 'flex' : 'none';
+    document.getElementById('backupExcelBtn').style.display = isAdmin ? 'flex' : 'none';
+    document.querySelector('[data-tab="invoice"]').style.display = isStaff ? 'none' : 'flex';
+    document.querySelector('[data-tab="consignments"]').style.display = isStaff ? 'none' : 'flex';
+    document.getElementById('addProductCard').style.display = isStaff ? 'none' : 'block';
+
+    if (isStaff && document.getElementById('tab-invoice').classList.contains('active')) {
+      switchTab('finance');
+    }
+
+    const today = getTodayJalali();
+    document.getElementById('invSerial').value = STATE.nextSerial;
+    document.getElementById('serialBadge').textContent = 'سریال: ' + toFaDigits(STATE.nextSerial);
+    if (!document.getElementById('invDate').value) document.getElementById('invDate').value = today;
+    if (!document.getElementById('txDate').value) document.getElementById('txDate').value = today;
+
+    const txUserWrap = document.getElementById('txUserSelectWrap');
+    if (isAdmin && STATE.users.length > 0) {
+      txUserWrap.style.display = 'block';
+      const sel = document.getElementById('txUserSelect');
+      sel.innerHTML = STATE.users.map(usr =>
+        `<option value="${usr.name}|||${usr.roleTitle}" ${usr.telegramId === u.telegramId ? 'selected' : ''}>${usr.name} (${usr.roleTitle})</option>`
+      ).join('');
+    } else {
+      txUserWrap.style.display = 'none';
+    }
+
+    renderProductPicker();
+    renderCart();
+    renderConsignments();
+    populateMonthFilter();
+    renderFinance();
+    renderInventory();
+    if (isAdmin) renderUsers();
+  }
+
+  // ================= ناوبری و ابزار UI =================
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    const navBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+    if (navBtn) navBtn.classList.add('active');
+    if (tabName === 'finance') renderFinance();
+  }
+
+  function showLoading(msg) {
+    document.getElementById('loadingText').textContent = msg;
+    document.getElementById('loadingOverlay').classList.add('show');
+  }
+  function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 3200);
+  }
+
+  function openModal(html) {
+    document.getElementById('modalContent').innerHTML = html;
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+
+  // ================= بخش ۱: فاکتور =================
+  function renderProductPicker() {
+    const picker = document.getElementById('productPicker');
+    if (!STATE.products.length) {
+      picker.innerHTML = '<option value="">کالایی ثبت نشده</option>';
+      return;
+    }
+    picker.innerHTML = STATE.products.map(p =>
+      `<option value="${p.code}">${p.name} (موجودی: ${toFaDigits(p.stock)})</option>`
+    ).join('');
+  }
+
+  function addSelectedProduct() {
+    const code = document.getElementById('productPicker').value;
+    const p = STATE.products.find(x => x.code === code);
+    if (!p) return;
+    const existing = STATE.cart.find(c => c.code === code);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      STATE.cart.push({
+        code: p.code, name: p.name, unit: p.unit, qty: 1,
+        unitPrice: p.unitPrice, discount: p.defaultDiscount, tax: p.defaultTax
+      });
+    }
+    renderCart();
+  }
+
+  function updateCartItem(idx, key, val) {
+    STATE.cart[idx][key] = Number(val) || 0;
+    renderCart(false);
+  }
+
+  function removeCartItem(idx) {
+    STATE.cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function calcCartTotals() {
+    let sumTotal = 0, sumAfterDisc = 0, sumTax = 0, grandTotal = 0;
+    const rows = STATE.cart.map(item => {
+      const total = item.qty * item.unitPrice;
+      const discAmt = Math.round(total * (item.discount / 100));
+      const afterDisc = total - discAmt;
+      const taxAmt = Math.round(afterDisc * (item.tax / 100));
+      const finalAmt = afterDisc + taxAmt;
+      sumTotal += total;
+      sumAfterDisc += afterDisc;
+      sumTax += taxAmt;
+      grandTotal += finalAmt;
+      return { ...item, total, discAmt, afterDisc, taxAmt, finalAmt };
+    });
+    return { rows, sumTotal, sumAfterDisc, sumTax, grandTotal };
+  }
+
+  function renderCart(rebuildList = true) {
+    const container = document.getElementById('invoiceItemsList');
+    const calc = calcCartTotals();
+
+    if (rebuildList) {
+      if (!STATE.cart.length) {
+        container.innerHTML = '<div style="text-align:center; color:var(--muted); padding:12px;">هنوز کالایی به فاکتور اضافه نشده است.</div>';
+      } else {
+        container.innerHTML = calc.rows.map((item, idx) => `
+          <div class="item-row">
+            <div class="item-head">
+              <span>${item.name} <small style="color:var(--muted);">(${item.code})</small></span>
+              <button class="btn btn-danger btn-sm" type="button" onclick="removeCartItem(${idx})">حذف</button>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>تعداد</label><input type="number" min="1" value="${item.qty}" oninput="updateCartItem(${idx},'qty',this.value)" /></div>
+              <div class="field"><label>قیمت واحد</label><input type="number" value="${item.unitPrice}" oninput="updateCartItem(${idx},'unitPrice',this.value)" /></div>
+              <div class="field"><label>تخفیف (%)</label><input type="number" min="0" max="100" value="${item.discount}" oninput="updateCartItem(${idx},'discount',this.value)" /></div>
+            </div>
+            <div class="grid-2" style="align-items:center;">
+              <div class="field" style="margin:0;"><label>مالیات (%)</label><input type="number" min="0" max="100" value="${item.tax}" oninput="updateCartItem(${idx},'tax',this.value)" /></div>
+              <div style="text-align:left; font-weight:700; color:var(--primary);" id="rowFinal-${idx}">جمع: ${fmtFa(item.finalAmt)} ریال</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    } else {
+      calc.rows.forEach((item, idx) => {
+        const el = document.getElementById('rowFinal-' + idx);
+        if (el) el.textContent = `جمع: ${fmtFa(item.finalAmt)} ریال`;
+      });
+    }
+
+    document.getElementById('liveGrandTotal').textContent = fmtFa(calc.grandTotal) + ' ریال';
+    document.getElementById('liveGrandTotalWords').textContent = 'به حروف: ' + numberToPersianWords(calc.grandTotal);
+  }
+
+  function populateInvoicePaper() {
+    const calc = calcCartTotals();
+    const serial = document.getElementById('invSerial').value.trim() || STATE.nextSerial;
+    const jDate = document.getElementById('invDate').value.trim() || getTodayJalali();
+    const payType = document.getElementById('invPaymentType').value;
+
+    document.getElementById('pInvSerial').textContent = toFaDigits(serial);
+    document.getElementById('pInvDate').textContent = toFaDigits(jDate);
+    document.getElementById('pBuyerName').textContent = document.getElementById('buyerName').value || '—';
+    document.getElementById('pOrderType').textContent = document.getElementById('invOrderType').value || '—';
+    document.getElementById('pBuyerProvince').textContent = document.getElementById('buyerProvince').value || '—';
+    document.getElementById('pBuyerCity').textContent = document.getElementById('buyerCity').value || '—';
+    document.getElementById('pBuyerPostal').textContent = toFaDigits(document.getElementById('buyerPostal').value || '—');
+    document.getElementById('pBuyerAddress').textContent = document.getElementById('buyerAddress').value || '—';
+    document.getElementById('pBuyerPhone').textContent = toFaDigits(document.getElementById('buyerPhone').value || '—');
+
+    document.getElementById('pItemsBody').innerHTML = calc.rows.map((r, i) => `
+      <tr>
+        <td>${toFaDigits(i + 1)}</td>
+        <td dir="ltr">${r.code}</td>
+        <td class="right">${r.name}</td>
+        <td>${toFaDigits(r.qty)}</td>
+        <td>${r.unit}</td>
+        <td>${fmtFa(r.unitPrice)}</td>
+        <td>${fmtFa(r.total)}</td>
+        <td>${r.discount ? toFaDigits(r.discount) : '۰'}</td>
+        <td>${fmtFa(r.afterDisc)}</td>
+        <td>${r.taxAmt ? fmtFa(r.taxAmt) : '۰'}</td>
+        <td><strong>${fmtFa(r.finalAmt)}</strong></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('pSumTotal').textContent = fmtFa(calc.sumTotal);
+    document.getElementById('pSumAfterDisc').textContent = fmtFa(calc.sumAfterDisc);
+    document.getElementById('pSumTax').textContent = fmtFa(calc.sumTax);
+    document.getElementById('pSumGrand').textContent = fmtFa(calc.grandTotal);
+    document.getElementById('pGrandTotalWords').textContent = numberToPersianWords(calc.grandTotal);
+
+    document.getElementById('pPayCash').textContent = payType === 'نقدی' ? '☑' : '☐';
+    document.getElementById('pPayCredit').textContent = payType === 'امانی' ? '☑' : '☐';
+    document.getElementById('pInvNotes').textContent = document.getElementById('invNotes').value || '';
+
+    return { calc, serial, jDate, payType };
+  }
+
+  async function renderInvoiceToCanvas() {
+    if (typeof html2canvas === 'undefined') {
+      throw new Error('ابزار ساخت تصویر هنوز بارگذاری نشده است؛ اتصال اینترنت را بررسی کرده و مجدد تلاش کنید.');
+    }
+    populateInvoicePaper();
+    const paper = document.getElementById('invoice-paper');
+    return await html2canvas(paper, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+  }
+
+  async function previewInvoiceImage() {
+    if (!STATE.cart.length) return showToast('ابتدا حداقل یک کالا اضافه کنید.');
+    showLoading('در حال ساخت پیش‌نمایش...');
+    try {
+      const canvas = await renderInvoiceToCanvas();
+      const imgUrl = canvas.toDataURL('image/png');
+      openModal(`
+        <div style="font-weight:700; margin-bottom:10px; display:flex; justify-content:space-between;">
+          <span>پیش‌نمایش فاکتور</span>
+          <button class="btn btn-sm btn-outline" onclick="closeModal()">بستن</button>
+        </div>
+        <img src="${imgUrl}" style="width:100%; border:1px solid #ddd; border-radius:6px;" />
+      `);
+    } catch (err) {
+      showToast('❌ ' + err.message);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  async function issueInvoice() {
+    if (!STATE.cart.length) return showToast('ابتدا حداقل یک کالا اضافه کنید.');
+    if (!window.jspdf) {
+      return showToast('ابزار ساخت PDF هنوز بارگذاری نشده؛ چند لحظه صبر کنید و دوباره بزنید.');
+    }
+    showLoading('در حال تولید PNG و PDF و ارسال به تلگرام...');
+    try {
+      const meta = populateInvoicePaper();
+      const canvas = await renderInvoiceToCanvas();
+      const pngBase64 = canvas.toDataURL('image/png');
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const pdfW = pdf.internal.pageSize.getWidth();
+      const pdfH = pdf.internal.pageSize.getHeight();
+      const imgH = (canvas.height * pdfW) / canvas.width;
+      const finalH = Math.min(imgH, pdfH);
+      const finalW = (canvas.width * finalH) / canvas.height;
+      const offsetX = (pdfW - finalW) / 2;
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', offsetX, 2, finalW, finalH - 4);
+      const pdfBase64 = pdf.output('datauristring');
+
+      const res = await apiCall({
+        action: 'issue_invoice',
+        deductStock: document.getElementById('invDeductStock').checked,
+        pngBase64,
+        pdfBase64,
+        invoice: {
+          serial: meta.serial,
+          jalaliDate: meta.jDate,
+          buyerName: document.getElementById('buyerName').value.trim(),
+          buyerPhone: document.getElementById('buyerPhone').value.trim(),
+          orderType: document.getElementById('invOrderType').value.trim(),
+          paymentType: meta.payType,
+          grandTotal: meta.calc.grandTotal,
+          items: meta.calc.rows
+        }
+      }, 'در حال ارسال فایل‌ها به تلگرام و ثبت در سیستم...');
+
+      STATE.cart = [];
+      applyBootstrap(res.data);
+      showToast('✅ فاکتور شماره ' + toFaDigits(res.serial) + ' در تلگرام ارسال و ثبت شد.');
+    } catch (err) {
+      showToast('❌ ' + err.message);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  // ================= بخش ۲: پیگیری امانی‌ها =================
+  function setInvoiceFilter(f) {
+    STATE.invoiceFilter = f;
+    ['unpaid', 'all', 'paid'].forEach(k => {
+      document.getElementById('flt-' + k).classList.toggle('active', k === f);
+    });
+    renderConsignments();
+  }
+
+  function renderConsignments() {
+    const unpaid = STATE.invoices.filter(i => i.paymentStatus === 'تسویه‌نشده');
+    const unpaidSum = unpaid.reduce((s, i) => s + i.grandTotal, 0);
+    document.getElementById('unpaidConsignmentSum').textContent = fmtFa(unpaidSum) + ' ریال';
+    document.getElementById('unpaidConsignmentCount').textContent = toFaDigits(unpaid.length) + ' فاکتور';
+
+    let list = STATE.invoices;
+    if (STATE.invoiceFilter === 'unpaid') list = unpaid;
+    if (STATE.invoiceFilter === 'paid') list = STATE.invoices.filter(i => i.paymentStatus === 'پرداخت‌شده');
+
+    const el = document.getElementById('invoicesListContainer');
+    if (!list.length) {
+      el.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">موردی برای نمایش وجود ندارد.</div>';
+      return;
+    }
+
+    el.innerHTML = list.map(inv => {
+      const isUnpaid = inv.paymentStatus === 'تسویه‌نشده';
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong>فاکتور ${toFaDigits(inv.serial)} — ${inv.buyerName || 'بدون نام'}</strong>
+            <span class="badge ${isUnpaid ? 'badge-warn' : 'badge-ok'}">${inv.paymentType} / ${inv.paymentStatus}</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">
+            تاریخ صدور: ${toFaDigits(inv.jalaliDate)} | صادرکننده: ${inv.createdByName || '—'}
+            ${inv.paidDate ? `<br/>تاریخ پرداخت: <strong>${toFaDigits(inv.paidDate)}</strong> ${inv.paymentNote ? `(${inv.paymentNote})` : ''}` : ''}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="color:var(--primary); font-size:14px;">${fmtFa(inv.grandTotal)} ریال</strong>
+            ${isUnpaid ? `<button class="btn btn-success btn-sm" onclick="openSettleModal('${inv.serial}','${(inv.buyerName||'').replace(/'/g,'')}',${inv.grandTotal})">💰 ثبت پرداخت</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openSettleModal(serial, buyer, amount) {
+    openModal(`
+      <h3 style="margin:0 0 10px; color:var(--primary);">ثبت تسویه فاکتور امانی ${toFaDigits(serial)}</h3>
+      <div style="font-size:12.5px; margin-bottom:10px;">خریدار: <strong>${buyer || '—'}</strong> | مبلغ: <strong>${fmtFa(amount)} ریال</strong></div>
+      <div class="field">
+        <label>تاریخ پرداخت (شمسی)</label>
+        <input id="settleDate" type="text" dir="ltr" value="${getTodayJalali()}" />
+      </div>
+      <div class="field">
+        <label>توضیحات پرداخت (شماره پیگیری، کارت به کارت، ...)</label>
+        <input id="settleNote" type="text" placeholder="مثلاً واریز به بانک رفاه" />
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+        <button class="btn btn-success" onclick="confirmSettle('${serial}')">تایید و ثبت درآمد</button>
+      </div>
+    `);
+  }
+
+  async function confirmSettle(serial) {
+    const paidDate = document.getElementById('settleDate').value.trim();
+    const paymentNote = document.getElementById('settleNote').value.trim();
+    closeModal();
+    try {
+      const res = await apiCall({ action: 'settle_invoice', serial, paidDate, paymentNote }, 'در حال ثبت تسویه...');
+      applyBootstrap(res.data);
+      showToast('✅ تسویه ثبت شد و به درآمد ماهانه اضافه گردید.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  // ================= بخش ۳: مالی، گزارش بازه‌ای و دسته‌بندی =================
+  function setTxType(t) {
+    STATE.txType = t;
+    document.getElementById('txTypeExpense').classList.toggle('active', t === 'expense');
+    document.getElementById('txTypeIncome').classList.toggle('active', t === 'income');
+  }
+
+  function setFinancePeriod(period) {
+    STATE.financePeriod = period;
+    STATE.selectedMonth = '';
+    const sel = document.getElementById('financeMonthFilter');
+    if (sel) sel.value = '';
+    ['1m', '3m', '6m', '12m', 'all'].forEach(p => {
+      const btn = document.getElementById('per-' + p);
+      if (btn) btn.classList.toggle('active', p === period);
+    });
+    renderFinance();
+  }
+
+  function onSelectSpecificMonth() {
+    const val = document.getElementById('financeMonthFilter').value;
+    if (!val) {
+      setFinancePeriod('1m');
+      return;
+    }
+    STATE.financePeriod = 'month';
+    STATE.selectedMonth = val;
+    ['1m', '3m', '6m', '12m', 'all'].forEach(p => {
+      const btn = document.getElementById('per-' + p);
+      if (btn) btn.classList.remove('active');
+    });
+    renderFinance();
+  }
+
+  function setPieMode(m) {
+    STATE.pieMode = m;
+    document.getElementById('pieExpCat').classList.toggle('active', m === 'expense_cat');
+    document.getElementById('pieIncCat').classList.toggle('active', m === 'income_cat');
+    document.getElementById('pieExpUser').classList.toggle('active', m === 'expense_user');
+    renderFinance();
+  }
+
+  function getFilteredTransactionsByPeriod() {
+    const [jy, jm, jd] = getTodayJalaliParts();
+    const todayStr = getTodayJalali();
+    let label = '';
+    let list = STATE.transactions;
+
+    if (STATE.financePeriod === 'month' && STATE.selectedMonth) {
+      list = STATE.transactions.filter(t => toEnDigits(t.jalaliMonth) === STATE.selectedMonth);
+      label = `ماه انتخاب‌شده: ${toFaDigits(STATE.selectedMonth)}`;
+    } else if (STATE.financePeriod === 'all') {
+      label = 'بازه: کل تاریخچه ثبت‌شده';
+    } else {
+      const monthsMap = { '1m': 1, '3m': 3, '6m': 6, '12m': 12 };
+      const monthsBack = monthsMap[STATE.financePeriod] || 1;
+      const startDate = subtractJalaliMonths(jy, jm, jd, monthsBack);
+      list = STATE.transactions.filter(t => {
+        const d = normalizeJalaliDate(t.jalaliDate);
+        return d && d >= startDate;
+      });
+      label = `بازه: ${toFaDigits(startDate)} تا ${toFaDigits(todayStr)}`;
+    }
+
+    return { list, label };
+  }
+
+  function renderCategoryBreakdown(containerId, countBadgeId, txList, totalAmount, barClass) {
+    const el = document.getElementById(containerId);
+    const badge = document.getElementById(countBadgeId);
+    const map = {};
+
+    txList.forEach(t => {
+      const cat = (t.category || 'سایر').trim();
+      if (!map[cat]) map[cat] = { amount: 0, count: 0 };
+      map[cat].amount += t.amount;
+      map[cat].count += 1;
+    });
+
+    const sorted = Object.entries(map).sort((a, b) => b[1].amount - a[1].amount);
+    badge.textContent = toFaDigits(sorted.length) + ' دسته';
+
+    if (!sorted.length) {
+      el.innerHTML = '<div style="font-size:12px; color:var(--muted); text-align:center; padding:6px;">در این بازه موردی ثبت نشده است.</div>';
+      return;
+    }
+
+    el.innerHTML = sorted.map(([cat, info]) => {
+      const pct = totalAmount > 0 ? Math.round((info.amount / totalAmount) * 100) : 0;
+      return `
+        <div class="cat-row">
+          <div class="cat-row-top">
+            <span><strong>${cat}</strong> <small style="color:var(--muted);">(${toFaDigits(info.count)} مورد • ${toFaDigits(pct)}٪)</small></span>
+            <strong>${fmtFa(info.amount)} ریال</strong>
+          </div>
+          <div class="cat-bar-bg">
+            <div class="cat-bar-fill ${barClass}" style="width:${Math.max(pct, 2)}%;"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function submitTransaction() {
+    const amount = Number(document.getElementById('txAmount').value);
+    if (!amount || amount <= 0) return showToast('مبلغ معتبر وارد کنید.');
+
+    let userName = STATE.currentUser.name;
+    let userRole = STATE.currentUser.roleTitle;
+    const sel = document.getElementById('txUserSelect');
+    if (STATE.currentUser.accessLevel === 'admin' && sel && sel.value) {
+      const parts = sel.value.split('|||');
+      userName = parts[0];
+      userRole = parts[1];
+    }
+
+    try {
+      const res = await apiCall({
+        action: 'add_transaction',
+        transaction: {
+          type: STATE.txType,
+          amount,
+          jalaliDate: document.getElementById('txDate').value.trim() || getTodayJalali(),
+          category: document.getElementById('txCategory').value.trim() || 'سایر',
+          description: document.getElementById('txDesc').value.trim(),
+          userName,
+          userRole
+        }
+      }, 'در حال ثبت تراکنش...');
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txDesc').value = '';
+      applyBootstrap(res.data);
+      showToast('✅ تراکنش با موفقیت ثبت شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  async function deleteTx(id) {
+    if (!confirm('این تراکنش حذف شود؟')) return;
+    try {
+      const res = await apiCall({ action: 'delete_transaction', id }, 'در حال حذف...');
+      applyBootstrap(res.data);
+      showToast('تراکنش حذف شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  async function requestExcelBackup() {
+    try {
+      await apiCall({ action: 'send_backup' }, 'در حال ساخت فایل اکسل و ارسال به تلگرام...');
+      showToast('✅ فایل اکسل بکاپ به تلگرام شما ارسال شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  function populateMonthFilter() {
+    const sel = document.getElementById('financeMonthFilter');
+    const months = [...new Set(STATE.transactions.map(t => toEnDigits(t.jalaliMonth)).filter(Boolean))].sort().reverse();
+    sel.innerHTML = `<option value="">— انتخاب —</option>` + months.map(m => `<option value="${m}">${toFaDigits(m)}</option>`).join('');
+    if (STATE.selectedMonth) sel.value = STATE.selectedMonth;
+  }
+
+  function renderFinance() {
+    const { list: filtered, label } = getFilteredTransactionsByPeriod();
+    document.getElementById('financePeriodLabel').textContent = label;
+    document.getElementById('txCountBadge').textContent = toFaDigits(filtered.length) + ' مورد';
+
+    const incomeList = filtered.filter(t => t.type === 'income');
+    const expenseList = filtered.filter(t => t.type === 'expense');
+
+    const income = incomeList.reduce((s, t) => s + t.amount, 0);
+    const expense = expenseList.reduce((s, t) => s + t.amount, 0);
+    const net = income - expense;
+
+    document.getElementById('finIncome').textContent = fmtFa(income);
+    document.getElementById('finExpense').textContent = fmtFa(expense);
+    const netEl = document.getElementById('finNet');
+    netEl.textContent = (net < 0 ? '-' : '') + fmtFa(Math.abs(net));
+    netEl.className = 'val ' + (net >= 0 ? 'text-success' : 'text-danger');
+
+    renderCategoryBreakdown('incomeCatBreakdown', 'incCatCount', incomeList, income, 'cat-bar-income');
+    renderCategoryBreakdown('expenseCatBreakdown', 'expCatCount', expenseList, expense, 'cat-bar-expense');
+
+    if (typeof Chart !== 'undefined') {
+      const monthMap = {};
+      filtered.forEach(t => {
+        const m = toEnDigits(t.jalaliMonth) || 'نامشخص';
+        if (!monthMap[m]) monthMap[m] = { income: 0, expense: 0 };
+        if (t.type === 'income') monthMap[m].income += t.amount;
+        else monthMap[m].expense += t.amount;
+      });
+      const labels = Object.keys(monthMap).sort();
+      const incData = labels.map(m => monthMap[m].income);
+      const expData = labels.map(m => monthMap[m].expense);
+
+      if (barChartInst) barChartInst.destroy();
+      barChartInst = new Chart(document.getElementById('monthlyBarChart'), {
+        type: 'bar',
+        data: {
+          labels: labels.map(toFaDigits),
+          datasets: [
+            { label: 'درآمد (ریال)', data: incData, backgroundColor: '#1b7f4c', borderRadius: 5 },
+            { label: 'هزینه (ریال)', data: expData, backgroundColor: '#c62828', borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      const pieSource = STATE.pieMode === 'income_cat' ? incomeList : expenseList;
+      const pieMap = {};
+      pieSource.forEach(t => {
+        const key = STATE.pieMode === 'expense_user'
+          ? `${t.userName || 'نامشخص'} (${t.userRole || '—'})`
+          : (t.category || 'سایر');
+        pieMap[key] = (pieMap[key] || 0) + t.amount;
+      });
+
+      if (pieChartInst) pieChartInst.destroy();
+      pieChartInst = new Chart(document.getElementById('expensePieChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(pieMap),
+          datasets: [{
+            data: Object.values(pieMap),
+            backgroundColor: ['#16382a', '#13384d', '#c77d00', '#c62828', '#2e7d32', '#6a1b9a', '#00838f', '#5d4037']
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    const isAdmin = STATE.currentUser && STATE.currentUser.accessLevel === 'admin';
+    const listEl = document.getElementById('transactionsList');
+    if (!filtered.length) {
+      listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:10px;">در این بازه تراکنشی ثبت نشده است.</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.slice(0, 80).map(t => `
+      <div class="item-row">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>${t.type === 'income' ? '➕' : '➖'} ${t.category}</strong>
+          <strong class="${t.type === 'income' ? 'text-success' : 'text-danger'}">${fmtFa(t.amount)} ریال</strong>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">
+          ${t.description ? t.description + ' • ' : ''}${toFaDigits(t.jalaliDate)}
+          <br/>ثبت‌کننده: <strong>${t.userName}</strong> (${t.userRole})
+          ${isAdmin ? `<button class="btn btn-danger btn-sm" style="float:left; padding:2px 7px; font-size:11px;" onclick="deleteTx('${t.id}')">حذف</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ================= بخش ۴: موجودی اقلام =================
+  function renderInventory() {
+    const canEdit = STATE.currentUser && STATE.currentUser.accessLevel !== 'staff';
+    const el = document.getElementById('inventoryList');
+    if (!STATE.products.length) {
+      el.innerHTML = '<div style="text-align:center; color:var(--muted);">کالایی وجود ندارد.</div>';
+    } else {
+      el.innerHTML = STATE.products.map(p => {
+        const low = p.stock <= p.minStock;
+        return `
+          <div class="item-row">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${p.name} <small style="color:var(--muted);">(${p.code})</small></strong>
+              <span class="badge ${low ? 'badge-err' : 'badge-ok'}">موجودی: ${toFaDigits(p.stock)} ${p.unit}</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin:4px 0;">
+              قیمت واحد: ${fmtFa(p.unitPrice)} ریال | تخفیف پیش‌فرض: ${toFaDigits(p.defaultDiscount)}٪
+            </div>
+            ${canEdit ? `
+              <div style="display:flex; gap:6px; margin-top:6px;">
+                <button class="btn btn-success btn-sm" onclick="openStockModal('${p.code}','${p.name.replace(/'/g,'')}',1)">+ ورود کالا</button>
+                <button class="btn btn-outline btn-sm" onclick="openStockModal('${p.code}','${p.name.replace(/'/g,'')}',-1)">- خروج دستی</button>
+                <button class="btn btn-outline btn-sm" onclick="fillProductEdit('${p.code}')">ویرایش</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    const logEl = document.getElementById('stockLogsList');
+    logEl.innerHTML = STATE.stockLogs.length
+      ? STATE.stockLogs.slice(0, 25).map(l => `
+          <div style="padding:7px 0; border-bottom:1px solid var(--border); font-size:12px;">
+            <strong class="${l.change > 0 ? 'text-success' : 'text-danger'}">${l.change > 0 ? '+' : ''}${toFaDigits(l.change)}</strong>
+            <span>${l.productName}</span>
+            <span style="color:var(--muted);"> ← موجودی جدید: ${toFaDigits(l.newStock)}</span>
+            <div style="font-size:11px; color:var(--muted);">${l.reason} • ${toFaDigits(l.jalaliDate)} (${l.userName})</div>
+          </div>
+        `).join('')
+      : '<div style="color:var(--muted); font-size:12px;">هنوز تاریخچه‌ای ثبت نشده.</div>';
+  }
+
+  function fillProductEdit(code) {
+    const p = STATE.products.find(x => x.code === code);
+    if (!p) return;
+    document.getElementById('pCode').value = p.code;
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pUnit').value = p.unit;
+    document.getElementById('pPrice').value = p.unitPrice;
+    document.getElementById('pDisc').value = p.defaultDiscount;
+    document.getElementById('pTax').value = p.defaultTax;
+    document.getElementById('pStock').value = p.stock;
+    document.getElementById('pMinStock').value = p.minStock;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function saveProductForm() {
+    const code = document.getElementById('pCode').value.trim();
+    const name = document.getElementById('pName').value.trim();
+    if (!code || !name) return showToast('کد و نام کالا الزامی است.');
+    try {
+      const res = await apiCall({
+        action: 'save_product',
+        product: {
+          code, name,
+          unit: document.getElementById('pUnit').value.trim() || 'عدد',
+          unitPrice: Number(document.getElementById('pPrice').value) || 0,
+          defaultDiscount: Number(document.getElementById('pDisc').value) || 0,
+          defaultTax: Number(document.getElementById('pTax').value) || 0,
+          stock: Number(document.getElementById('pStock').value) || 0,
+          minStock: Number(document.getElementById('pMinStock').value) || 5
+        }
+      }, 'در حال ذخیره کالا...');
+      applyBootstrap(res.data);
+      showToast('✅ کالا ذخیره شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  function openStockModal(code, name, sign) {
+    openModal(`
+      <h3 style="margin:0 0 10px; color:var(--primary);">${sign > 0 ? 'ورود کالا به انبار' : 'خروج دستی کالا'}</h3>
+      <div style="font-size:12.5px; margin-bottom:10px;">محصول: <strong>${name}</strong></div>
+      <div class="field"><label>تعداد</label><input id="adjQty" type="number" min="1" value="1" /></div>
+      <div class="field"><label>علت (تولید جدید، مرجوعی، هدیه، ...)</label><input id="adjReason" type="text" value="${sign > 0 ? 'تولید جدید' : 'خروج دستی'}" /></div>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+        <button class="btn btn-primary" onclick="confirmStockAdjust('${code}', ${sign})">ثبت تغییر</button>
+      </div>
+    `);
+  }
+
+  async function confirmStockAdjust(code, sign) {
+    const qty = Math.abs(Number(document.getElementById('adjQty').value) || 0);
+    if (!qty) return;
+    const reason = document.getElementById('adjReason').value.trim();
+    closeModal();
+    try {
+      const res = await apiCall({
+        action: 'adjust_stock',
+        code,
+        delta: sign * qty,
+        reason,
+        jalaliDate: getTodayJalali()
+      }, 'در حال به‌روزرسانی انبار...');
+      applyBootstrap(res.data);
+      showToast('✅ موجودی به‌روزرسانی شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  // ================= بخش ۵: مدیریت کاربران =================
+  function renderUsers() {
+    const el = document.getElementById('usersList');
+    const levelLabel = { admin: 'مدیر', operator: 'اپراتور', staff: 'کارمند' };
+    el.innerHTML = STATE.users.map(u => `
+      <div class="item-row" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong>${u.name}</strong> <span class="badge badge-ok">${u.roleTitle}</span>
+          <div style="font-size:11.5px; color:var(--muted);">آیدی: ${u.telegramId} • سطح: ${levelLabel[u.accessLevel] || u.accessLevel}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="removeUser('${u.telegramId}')">حذف</button>
+      </div>
+    `).join('');
+  }
+
+  async function saveUserForm() {
+    const telegramId = document.getElementById('uTgId').value.trim();
+    const name = document.getElementById('uName').value.trim();
+    const roleTitle = document.getElementById('uRoleTitle').value.trim();
+    if (!telegramId || !name || !roleTitle) return showToast('همه فیلدها را کامل کنید.');
+    try {
+      const res = await apiCall({
+        action: 'save_user',
+        targetUser: {
+          telegramId, name, roleTitle,
+          accessLevel: document.getElementById('uAccessLevel').value,
+          active: true
+        }
+      }, 'در حال ذخیره کاربر...');
+      document.getElementById('uTgId').value = '';
+      document.getElementById('uName').value = '';
+      document.getElementById('uRoleTitle').value = '';
+      applyBootstrap(res.data);
+      showToast('✅ کاربر ذخیره شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  async function removeUser(telegramId) {
+    if (!confirm('این کاربر حذف شود؟')) return;
+    try {
+      const res = await apiCall({ action: 'delete_user', telegramId }, 'در حال حذف...');
+      applyBootstrap(res.data);
+      showToast('کاربر حذف شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  // ================= شروع خودکار =================
+  (async function init() {
+    try {
+      const res = await apiCall({ action: 'get_bootstrap' }, 'در حال اتصال به سرور روناکی...');
+      applyBootstrap(res.data);
+    } catch (err) {
+      document.getElementById('userBadge').textContent = 'عدم اتصال';
+      openModal(`<h3 style="color:var(--danger); margin-top:0;">خطا در اتصال</h3><p>${err.message}</p>`);
+    }
+  })();
+</script>
+</body>
+</html>
