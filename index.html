@@ -228,6 +228,32 @@
       font-size: 11.5px;
       color: var(--muted);
     }
+    .period-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f4f7f5;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+    }
+    .period-nav-title {
+      text-align: center;
+      flex: 1;
+    }
+    .period-nav-title strong {
+      display: block;
+      font-size: 13px;
+      color: var(--primary);
+    }
+    .period-nav-title small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
 
     .overlay {
       position: fixed;
@@ -569,19 +595,25 @@
       </div>
 
       <div class="toggle-group" style="margin-bottom:8px;">
-        <button id="per-1m" class="active" onclick="setFinancePeriod('1m')">۱ ماهه</button>
-        <button id="per-3m" onclick="setFinancePeriod('3m')">۳ ماهه</button>
+        <button id="per-1m" class="active" onclick="setFinancePeriod('1m')">ماهانه</button>
+        <button id="per-3m" onclick="setFinancePeriod('3m')">فصلی (۳ ماهه)</button>
         <button id="per-6m" onclick="setFinancePeriod('6m')">۶ ماهه</button>
-        <button id="per-12m" onclick="setFinancePeriod('12m')">۱ ساله</button>
+        <button id="per-12m" onclick="setFinancePeriod('12m')">سالانه</button>
         <button id="per-all" onclick="setFinancePeriod('all')">کل</button>
       </div>
 
-      <div class="period-meta-row">
-        <span id="financePeriodLabel">بازه: ۱ ماه اخیر</span>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <span>یا ماه خاص:</span>
-          <select id="financeMonthFilter" onchange="onSelectSpecificMonth()" style="width:auto; padding:4px 8px; font-size:12px;"></select>
+      <div id="periodNavBar" class="period-nav-bar">
+        <button class="btn btn-outline btn-sm" type="button" onclick="shiftFinancePeriod(-1)">◀ قبلی</button>
+        <div class="period-nav-title">
+          <strong id="financePeriodTitle">ماه جاری</strong>
+          <small id="financePeriodLabel">—</small>
         </div>
+        <button class="btn btn-outline btn-sm" type="button" onclick="shiftFinancePeriod(1)">بعدی ▶</button>
+      </div>
+
+      <div class="period-meta-row">
+        <span style="font-size:11.5px;">انتخاب سریع ماه شمسی:</span>
+        <select id="financeMonthFilter" onchange="onSelectSpecificMonth()" style="width:auto; min-width:130px; padding:4px 8px; font-size:12px;"></select>
       </div>
 
       <div class="stats-grid" style="grid-template-columns: 1fr 1fr 1fr;">
@@ -877,6 +909,7 @@
     invoiceFilter: 'unpaid',
     txType: 'expense',
     financePeriod: '1m',      // 1m | 3m | 6m | 12m | all | month
+    periodOffset: 0,          // 0 = بازه جاری، -1 = قبلی، +1 = بعدی
     selectedMonth: '',
     pieMode: 'expense_cat'    // expense_cat | income_cat | expense_user
   };
@@ -912,13 +945,32 @@
     return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
   }
 
-  function subtractJalaliMonths(jy, jm, jd, monthsBack) {
-    const total = jy * 12 + (jm - 1) - monthsBack;
-    const ny = Math.floor(total / 12);
-    const nm = (total % 12) + 1;
-    const maxDay = nm <= 6 ? 31 : (nm <= 11 ? 30 : 29);
-    const nd = Math.min(jd, maxDay);
-    return `${ny}/${String(nm).padStart(2, '0')}/${String(nd).padStart(2, '0')}`;
+  const JALALI_MONTH_NAMES = [
+    '', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+    'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+  ];
+  const JALALI_SEASON_NAMES = ['بهار', 'تابستان', 'پاییز', 'زمستان'];
+  const EN_MONTH_MAP = {
+    jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+    jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12
+  };
+
+  function isJalaliLeap(jy) {
+    return [1, 5, 9, 13, 17, 22, 26, 30].includes(((jy % 33) + 33) % 33);
+  }
+
+  function getJalaliMonthDays(jy, jm) {
+    if (jm <= 6) return 31;
+    if (jm <= 11) return 30;
+    return isJalaliLeap(jy) ? 30 : 29;
+  }
+
+  function formatJalaliMonthLabel(ym) {
+    const m = toEnDigits(ym).match(/^(\d{4})\/(\d{1,2})$/);
+    if (!m) return toFaDigits(ym);
+    const y = Number(m[1]);
+    const mo = Number(m[2]);
+    return `${JALALI_MONTH_NAMES[mo] || toFaDigits(mo)} ${toFaDigits(y)}`;
   }
 
   function toEnDigits(str) {
@@ -927,11 +979,63 @@
       .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   }
 
+  // تبدیل و یکسان‌سازی هر نوع فرمت تاریخ (رشته شمسی، یا تاریخ تبدیل‌شده توسط گوگل‌شیت)
   function normalizeJalaliDate(str) {
+    if (!str) return '';
     const clean = toEnDigits(str).trim();
-    const parts = clean.split('/');
-    if (parts.length !== 3) return '';
-    return `${parts[0].padStart(4, '0')}/${parts[1].padStart(2, '0')}/${parts[2].padStart(2, '0')}`;
+
+    // ۱. فرمت رایج عددی: 1405/09/26 یا 1405-09-26 یا 26/09/1405
+    let m = clean.match(/^(\d{1,4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,4})$/);
+    if (m) {
+      let a = Number(m[1]), b = Number(m[2]), c = Number(m[3]);
+      let y, mo, d;
+      if (a >= 1000) { y = a; mo = b; d = c; }
+      else if (c >= 1000) { d = a; mo = b; y = c; }
+      else return '';
+      if (y >= 1700) {
+        const [jy, jm, jd] = gregorianToJalali(y, mo, d);
+        return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+      }
+      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+        return `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+      }
+    }
+
+    // ۲. فرمت ISO (مثل 1405-09-26T... یا 2026-12-17T...)
+    m = clean.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+    if (m) {
+      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      if (y >= 1700) {
+        const [jy, jm, jd] = gregorianToJalali(y, mo, d);
+        return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+      }
+      return `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+    }
+
+    // ۳. فرمت Date.toString گوگل‌شیت (مثل "Sat Sep 26 1405 00:00:00 GMT+0325 ...")
+    m = clean.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(\d{4})/i);
+    if (m) {
+      const mo = EN_MONTH_MAP[m[1].toLowerCase()];
+      const d = Number(m[2]);
+      const y = Number(m[3]);
+      if (y >= 1700) {
+        const [jy, jm, jd] = gregorianToJalali(y, mo, d);
+        return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+      }
+      return `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+    }
+
+    return '';
+  }
+
+  function normalizeJalaliMonth(monthStr, fallbackDateStr) {
+    const normDate = normalizeJalaliDate(fallbackDateStr);
+    if (normDate) return normDate.slice(0, 7);
+    const clean = toEnDigits(monthStr).trim();
+    const m = clean.match(/^(\d{4})[\/\-](\d{1,2})$/);
+    if (m) return `${m[1]}/${m[2].padStart(2, '0')}`;
+    const fromDate = normalizeJalaliDate(clean);
+    return fromDate ? fromDate.slice(0, 7) : '';
   }
 
   function toFaDigits(str) {
@@ -1006,9 +1110,24 @@
     STATE.currentUser = data.currentUser;
     STATE.products = data.products || [];
     STATE.nextSerial = data.nextSerial || '09214301';
-    STATE.invoices = data.invoices || [];
-    STATE.transactions = data.transactions || [];
-    STATE.stockLogs = data.stockLogs || [];
+    STATE.invoices = (data.invoices || []).map(inv => ({
+      ...inv,
+      jalaliDate: normalizeJalaliDate(inv.jalaliDate) || inv.jalaliDate,
+      paidDate: inv.paidDate ? (normalizeJalaliDate(inv.paidDate) || inv.paidDate) : ''
+    }));
+    STATE.transactions = (data.transactions || []).map(t => {
+      const cleanDate = normalizeJalaliDate(t.jalaliDate);
+      const cleanMonth = normalizeJalaliMonth(t.jalaliMonth, cleanDate || t.jalaliDate);
+      return {
+        ...t,
+        jalaliDate: cleanDate || t.jalaliDate,
+        jalaliMonth: cleanMonth
+      };
+    });
+    STATE.stockLogs = (data.stockLogs || []).map(l => ({
+      ...l,
+      jalaliDate: normalizeJalaliDate(l.jalaliDate) || l.jalaliDate
+    }));
     STATE.users = data.users || [];
 
     const u = STATE.currentUser;
@@ -1366,6 +1485,7 @@
 
   function setFinancePeriod(period) {
     STATE.financePeriod = period;
+    STATE.periodOffset = 0;
     STATE.selectedMonth = '';
     const sel = document.getElementById('financeMonthFilter');
     if (sel) sel.value = '';
@@ -1373,6 +1493,22 @@
       const btn = document.getElementById('per-' + p);
       if (btn) btn.classList.toggle('active', p === period);
     });
+    renderFinance();
+  }
+
+  function shiftFinancePeriod(step) {
+    if (STATE.financePeriod === 'all') return;
+    if (STATE.financePeriod === 'month' && STATE.selectedMonth) {
+      const [yStr, mStr] = STATE.selectedMonth.split('/');
+      const total = Number(yStr) * 12 + (Number(mStr) - 1) + step;
+      const ny = Math.floor(total / 12);
+      const nm = ((total % 12) + 12) % 12 + 1;
+      STATE.selectedMonth = `${ny}/${String(nm).padStart(2, '0')}`;
+      const sel = document.getElementById('financeMonthFilter');
+      if (sel) sel.value = [...sel.options].some(o => o.value === STATE.selectedMonth) ? STATE.selectedMonth : '';
+    } else {
+      STATE.periodOffset += step;
+    }
     renderFinance();
   }
 
@@ -1384,6 +1520,7 @@
     }
     STATE.financePeriod = 'month';
     STATE.selectedMonth = val;
+    STATE.periodOffset = 0;
     ['1m', '3m', '6m', '12m', 'all'].forEach(p => {
       const btn = document.getElementById('per-' + p);
       if (btn) btn.classList.remove('active');
@@ -1399,29 +1536,110 @@
     renderFinance();
   }
 
-  function getFilteredTransactionsByPeriod() {
-    const [jy, jm, jd] = getTodayJalaliParts();
-    const todayStr = getTodayJalali();
-    let label = '';
-    let list = STATE.transactions;
+  function getPeriodRange() {
+    const [curY, curM] = getTodayJalaliParts();
+    const off = STATE.periodOffset || 0;
 
-    if (STATE.financePeriod === 'month' && STATE.selectedMonth) {
-      list = STATE.transactions.filter(t => toEnDigits(t.jalaliMonth) === STATE.selectedMonth);
-      label = `ماه انتخاب‌شده: ${toFaDigits(STATE.selectedMonth)}`;
-    } else if (STATE.financePeriod === 'all') {
-      label = 'بازه: کل تاریخچه ثبت‌شده';
-    } else {
-      const monthsMap = { '1m': 1, '3m': 3, '6m': 6, '12m': 12 };
-      const monthsBack = monthsMap[STATE.financePeriod] || 1;
-      const startDate = subtractJalaliMonths(jy, jm, jd, monthsBack);
-      list = STATE.transactions.filter(t => {
-        const d = normalizeJalaliDate(t.jalaliDate);
-        return d && d >= startDate;
-      });
-      label = `بازه: ${toFaDigits(startDate)} تا ${toFaDigits(todayStr)}`;
+    if (STATE.financePeriod === 'all') {
+      return { title: 'کل تاریخچه', label: 'تمامی تراکنش‌های ثبت‌شده', startDate: null, endDate: null, showNav: false };
     }
 
-    return { list, label };
+    if (STATE.financePeriod === 'month' && STATE.selectedMonth) {
+      const [yStr, mStr] = STATE.selectedMonth.split('/');
+      const y = Number(yStr), mo = Number(mStr);
+      const lastDay = getJalaliMonthDays(y, mo);
+      const startDate = `${y}/${String(mo).padStart(2, '0')}/01`;
+      const endDate = `${y}/${String(mo).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`;
+      return {
+        title: `${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
+        label: `۱ ${JALALI_MONTH_NAMES[mo]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
+        startDate, endDate, showNav: true
+      };
+    }
+
+    if (STATE.financePeriod === '1m') {
+      const total = curY * 12 + (curM - 1) + off;
+      const y = Math.floor(total / 12);
+      const mo = ((total % 12) + 12) % 12 + 1;
+      const lastDay = getJalaliMonthDays(y, mo);
+      const startDate = `${y}/${String(mo).padStart(2, '0')}/01`;
+      const endDate = `${y}/${String(mo).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`;
+      return {
+        title: `${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
+        label: `۱ ${JALALI_MONTH_NAMES[mo]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
+        startDate, endDate, showNav: true
+      };
+    }
+
+    if (STATE.financePeriod === '3m') {
+      const curQ = Math.floor((curM - 1) / 3); // 0=بهار, 1=تابستان, 2=پاییز, 3=زمستان
+      const totalQ = curY * 4 + curQ + off;
+      const y = Math.floor(totalQ / 4);
+      const q = ((totalQ % 4) + 4) % 4;
+      const startM = q * 3 + 1;
+      const endM = startM + 2;
+      const lastDay = getJalaliMonthDays(y, endM);
+      const startDate = `${y}/${String(startM).padStart(2, '0')}/01`;
+      const endDate = `${y}/${String(endM).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`;
+      return {
+        title: `فصل ${JALALI_SEASON_NAMES[q]} ${toFaDigits(y)}`,
+        label: `۱ ${JALALI_MONTH_NAMES[startM]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[endM]} ${toFaDigits(y)}`,
+        startDate, endDate, showNav: true
+      };
+    }
+
+    if (STATE.financePeriod === '6m') {
+      const curH = curM <= 6 ? 0 : 1; // 0=نیم‌سال اول، 1=نیم‌سال دوم
+      const totalH = curY * 2 + curH + off;
+      const y = Math.floor(totalH / 2);
+      const h = ((totalH % 2) + 2) % 2;
+      const startM = h === 0 ? 1 : 7;
+      const endM = h === 0 ? 6 : 12;
+      const lastDay = getJalaliMonthDays(y, endM);
+      const startDate = `${y}/${String(startM).padStart(2, '0')}/01`;
+      const endDate = `${y}/${String(endM).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`;
+      return {
+        title: `${h === 0 ? 'نیم‌سال اول' : 'نیم‌سال دوم'} ${toFaDigits(y)}`,
+        label: `۱ ${JALALI_MONTH_NAMES[startM]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[endM]} ${toFaDigits(y)}`,
+        startDate, endDate, showNav: true
+      };
+    }
+
+    // سالانه (12m): فروردین تا پایان اسفند
+    const y = curY + off;
+    const lastDay = getJalaliMonthDays(y, 12);
+    return {
+      title: `سال ${toFaDigits(y)}`,
+      label: `۱ فروردین تا ${toFaDigits(lastDay)} اسفند ${toFaDigits(y)}`,
+      startDate: `${y}/01/01`,
+      endDate: `${y}/12/${String(lastDay).padStart(2, '0')}`,
+      showNav: true
+    };
+  }
+
+  function getFilteredTransactionsByPeriod() {
+    const range = getPeriodRange();
+    let list = STATE.transactions;
+
+    if (range.startDate && range.endDate) {
+      list = STATE.transactions.filter(t => {
+        const d = normalizeJalaliDate(t.jalaliDate);
+        if (d) return d >= range.startDate && d <= range.endDate;
+        const m = t.jalaliMonth;
+        if (m) return m >= range.startDate.slice(0, 7) && m <= range.endDate.slice(0, 7);
+        return false;
+      });
+    }
+
+    // مرتب‌سازی از جدیدترین تاریخ شمسی به قدیمی‌ترین
+    list = [...list].sort((a, b) => {
+      const da = normalizeJalaliDate(a.jalaliDate) || '';
+      const db = normalizeJalaliDate(b.jalaliDate) || '';
+      if (db !== da) return db.localeCompare(da);
+      return String(b.id || '').localeCompare(String(a.id || ''));
+    });
+
+    return { list, ...range };
   }
 
   function renderCategoryBreakdown(containerId, countBadgeId, txList, totalAmount, barClass) {
@@ -1511,14 +1729,21 @@
 
   function populateMonthFilter() {
     const sel = document.getElementById('financeMonthFilter');
-    const months = [...new Set(STATE.transactions.map(t => toEnDigits(t.jalaliMonth)).filter(Boolean))].sort().reverse();
-    sel.innerHTML = `<option value="">— انتخاب —</option>` + months.map(m => `<option value="${m}">${toFaDigits(m)}</option>`).join('');
+    const [curY, curM] = getTodayJalaliParts();
+    const curMonthKey = `${curY}/${String(curM).padStart(2, '0')}`;
+    const months = [...new Set([
+      curMonthKey,
+      ...STATE.transactions.map(t => normalizeJalaliMonth(t.jalaliMonth, t.jalaliDate)).filter(Boolean)
+    ])].sort().reverse();
+    sel.innerHTML = `<option value="">— انتخاب ماه —</option>` + months.map(m => `<option value="${m}">${formatJalaliMonthLabel(m)}</option>`).join('');
     if (STATE.selectedMonth) sel.value = STATE.selectedMonth;
   }
 
   function renderFinance() {
-    const { list: filtered, label } = getFilteredTransactionsByPeriod();
+    const { list: filtered, title, label, showNav } = getFilteredTransactionsByPeriod();
+    document.getElementById('financePeriodTitle').textContent = title;
     document.getElementById('financePeriodLabel').textContent = label;
+    document.getElementById('periodNavBar').style.display = showNav ? 'flex' : 'none';
     document.getElementById('txCountBadge').textContent = toFaDigits(filtered.length) + ' مورد';
 
     const incomeList = filtered.filter(t => t.type === 'income');
@@ -1553,7 +1778,7 @@
       barChartInst = new Chart(document.getElementById('monthlyBarChart'), {
         type: 'bar',
         data: {
-          labels: labels.map(toFaDigits),
+          labels: labels.map(formatJalaliMonthLabel),
           datasets: [
             { label: 'درآمد (ریال)', data: incData, backgroundColor: '#1b7f4c', borderRadius: 5 },
             { label: 'هزینه (ریال)', data: expData, backgroundColor: '#c62828', borderRadius: 5 }
