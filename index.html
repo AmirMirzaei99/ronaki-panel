@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>پنل مدیریتی و فاکتورساز روناکی</title>
+  <title>پنل مدیریتی و شراکت روناکی</title>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script async src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -23,6 +23,7 @@
       --danger: #c62828;
       --success: #1b7f4c;
       --warning: #c77d00;
+      --info: #0277bd;
     }
 
     * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
@@ -31,7 +32,7 @@
     .topbar {
       background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #fff;
-      padding: 14px 16px;
+      padding: 13px 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -40,12 +41,12 @@
       z-index: 50;
       box-shadow: 0 2px 10px rgba(0,0,0,0.12);
     }
-    .topbar h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .topbar h1 { margin: 0; font-size: 15.5px; font-weight: 700; }
     .user-badge {
       background: rgba(255,255,255,0.16);
       padding: 4px 10px;
       border-radius: 20px;
-      font-size: 11.5px;
+      font-size: 11px;
     }
 
     .container { padding: 12px; max-width: 720px; margin: 0 auto; }
@@ -54,15 +55,15 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 13px;
       margin-bottom: 12px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.03);
     }
     .card-title {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--primary);
-      margin: 0 0 12px 0;
+      margin: 0 0 11px 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -88,7 +89,7 @@
     .btn {
       border: none;
       border-radius: 9px;
-      padding: 10px 14px;
+      padding: 10px 13px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -103,8 +104,9 @@
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-sm { padding: 6px 9px; font-size: 11.5px; border-radius: 7px; }
 
     .bottom-nav {
       position: fixed;
@@ -143,10 +145,11 @@
       padding: 10px;
     }
     .stat-box .lbl { font-size: 11px; color: var(--muted); }
-    .stat-box .val { font-size: 14px; font-weight: 800; margin-top: 4px; }
+    .stat-box .val { font-size: 13.5px; font-weight: 800; margin-top: 4px; }
     .text-success { color: var(--success); }
     .text-danger { color: var(--danger); }
     .text-warning { color: var(--warning); }
+    .text-info { color: var(--info); }
 
     .item-row {
       border: 1px solid var(--border);
@@ -155,37 +158,60 @@
       margin-bottom: 8px;
       background: #fafcfb;
     }
-    .item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 700; }
+    .item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 700; gap: 6px; }
     .badge {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 12px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
+      white-space: nowrap;
     }
     .badge-ok { background: #e6f4ec; color: var(--success); }
     .badge-warn { background: #fff4e0; color: var(--warning); }
     .badge-err { background: #fdecec; color: var(--danger); }
+    .badge-info { background: #e3f2fd; color: var(--info); }
 
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
+    .tab-pane, .sub-pane { display: none; }
+    .tab-pane.active, .sub-pane.active { display: block; }
 
     .toggle-group { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
     .toggle-group button {
       flex: 1;
-      min-width: 58px;
+      min-width: 60px;
       padding: 7px 6px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: #fff;
       cursor: pointer;
       font-weight: 600;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text);
     }
     .toggle-group button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* نوار دسته‌بندی درآمد و مخارج */
+    .partner-card {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 11px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8faf9 100%);
+    }
+    .partner-card .p-name { font-weight: 800; font-size: 13.5px; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+    .partner-card .p-bal { font-size: 15px; font-weight: 900; margin: 6px 0 2px; }
+    .partner-card .p-hint { font-size: 11px; margin-bottom: 7px; }
+    .partner-card .p-meta { font-size: 11px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 6px; line-height: 1.7; }
+
+    .wallet-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 7px;
+      background: #fafcfb;
+    }
+
     .cat-section-title {
       font-size: 13px;
       font-weight: 700;
@@ -204,19 +230,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12.5px;
+      font-size: 12px;
       margin-bottom: 4px;
     }
-    .cat-bar-bg {
-      width: 100%;
-      height: 7px;
-      background: #e9efec;
-      border-radius: 6px;
-      overflow: hidden;
-    }
+    .cat-bar-bg { width: 100%; height: 7px; background: #e9efec; border-radius: 6px; overflow: hidden; }
     .cat-bar-fill { height: 100%; border-radius: 6px; }
     .cat-bar-income { background: var(--success); }
     .cat-bar-expense { background: var(--danger); }
+    .cat-bar-channel { background: var(--accent); }
 
     .period-meta-row {
       display: flex;
@@ -239,20 +260,19 @@
       padding: 6px 8px;
       margin-bottom: 10px;
     }
-    .period-nav-title {
+    .period-nav-title { text-align: center; flex: 1; }
+    .period-nav-title strong { display: block; font-size: 13px; color: var(--primary); }
+    .period-nav-title small { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    .settlement-highlight {
+      background: #eef6f1;
+      border: 1.5px solid var(--success);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
       text-align: center;
-      flex: 1;
-    }
-    .period-nav-title strong {
-      display: block;
       font-size: 13px;
-      color: var(--primary);
-    }
-    .period-nav-title small {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 1px;
+      line-height: 1.8;
     }
 
     .overlay {
@@ -263,15 +283,15 @@
       align-items: center;
       justify-content: center;
       z-index: 200;
-      padding: 16px;
+      padding: 14px;
     }
     .overlay.show { display: flex; }
     .modal-box {
       background: #fff;
       border-radius: 14px;
-      padding: 16px;
+      padding: 15px;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       max-height: 88vh;
       overflow-y: auto;
     }
@@ -287,16 +307,18 @@
       font-size: 12.5px; z-index: 300; display: none; max-width: 90%; text-align: center;
     }
 
-    /* ============ قالب چاپی فاکتور رسمی روناکی (A4 افقی) ============ */
-    #invoice-render-wrapper {
+    /* ============ قالب‌های چاپی مخفی (فاکتور رسمی + گزارش تطبیق امانی) ============ */
+    #invoice-render-wrapper, #report-render-wrapper {
       position: fixed;
       left: -9999px;
       top: 0;
-      width: 1122px;
       background: #ffffff;
       color: #111111;
       z-index: -1;
     }
+    #invoice-render-wrapper { width: 1122px; }
+    #report-render-wrapper { width: 820px; }
+
     .inv-paper {
       width: 1122px;
       padding: 24px 28px;
@@ -322,90 +344,41 @@
     .inv-meta { border: 1.5px solid #222; border-radius: 6px; padding: 8px 14px; min-width: 210px; font-size: 13px; }
     .inv-meta div { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0; }
 
-    .inv-box {
-      border: 1.5px solid #333;
-      border-radius: 6px;
-      margin-bottom: 10px;
-      overflow: hidden;
-    }
+    .inv-box { border: 1.5px solid #333; border-radius: 6px; margin-bottom: 10px; overflow: hidden; }
     .inv-box-title {
-      background: #e9efec;
-      color: #16382a;
-      font-weight: 800;
-      text-align: center;
-      padding: 4px;
-      border-bottom: 1px solid #333;
-      font-size: 13px;
+      background: #e9efec; color: #16382a; font-weight: 800; text-align: center;
+      padding: 4px; border-bottom: 1px solid #333; font-size: 13px;
     }
-    .inv-box-body {
-      padding: 8px 12px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px 14px;
-      font-size: 12px;
-    }
+    .inv-box-body { padding: 8px 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; font-size: 12px; }
     .inv-box-body .span-2 { grid-column: span 2; }
     .inv-box-body .span-3 { grid-column: span 3; }
 
-    .inv-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 10px;
-      font-size: 11.5px;
-    }
-    .inv-table th, .inv-table td {
-      border: 1px solid #333;
-      padding: 6px 5px;
-      text-align: center;
-    }
+    .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 11.5px; }
+    .inv-table th, .inv-table td { border: 1px solid #333; padding: 6px 5px; text-align: center; }
     .inv-table th { background: #e9efec; color: #16382a; font-weight: 700; }
     .inv-table td.right { text-align: right; }
     .inv-table tr.total-row td { background: #f3f7f5; font-weight: 800; font-size: 12.5px; }
 
-    .inv-footer-box {
-      border: 1.5px solid #333;
-      border-radius: 6px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      font-size: 12px;
-    }
-    .inv-signs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-top: 8px;
-    }
-    .inv-sign-box {
-      border: 1px dashed #666;
-      border-radius: 6px;
-      padding: 8px 12px;
-      min-height: 115px;
-      position: relative;
-    }
+    .inv-footer-box { border: 1.5px solid #333; border-radius: 6px; padding: 10px 14px; margin-bottom: 10px; font-size: 12px; }
+    .inv-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+    .inv-sign-box { border: 1px dashed #666; border-radius: 6px; padding: 8px 12px; min-height: 115px; position: relative; }
     .inv-sign-box img.stamp-img {
-      position: absolute;
-      left: 28px;
-      bottom: 8px;
-      max-height: 98px;
-      max-width: 170px;
-      object-fit: contain;
-      opacity: 0.92;
+      position: absolute; left: 28px; bottom: 8px; max-height: 98px; max-width: 170px; object-fit: contain; opacity: 0.92;
     }
     .inv-bottom-note {
-      text-align: center;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #16382a;
-      margin-top: 10px;
-      border-top: 1px solid #ccc;
-      padding-top: 6px;
+      text-align: center; font-size: 11.5px; font-weight: 700; color: #16382a;
+      margin-top: 10px; border-top: 1px solid #ccc; padding-top: 6px;
+    }
+
+    .rep-paper {
+      width: 820px; padding: 24px 28px; background: #fff; direction: rtl; color: #111; font-size: 13px; line-height: 1.65;
     }
   </style>
 </head>
 <body>
 
 <div class="topbar">
-  <div><h1>پنل مدیریتی روناکی <small style="font-size:10.5px; opacity:0.75; font-weight:400;">v2.6</small></h1></div>
+  <div><h1>پنل مدیریتی روناکی <small style="font-size:10.5px; opacity:0.75; font-weight:400;">v3.0</small></h1></div>
   <div id="userBadge" class="user-badge">در حال اتصال...</div>
 </div>
 
@@ -424,11 +397,11 @@
 
 <div class="container">
 
-  <!-- ==================== تب ۱: صدور فاکتور ==================== -->
+  <!-- ==================== تب ۱: صدور فاکتور فروش ==================== -->
   <div id="tab-invoice" class="tab-pane active">
     <div class="card">
       <div class="card-title">
-        <span>مشخصات فاکتور</span>
+        <span>مشخصات فاکتور فروش</span>
         <span id="serialBadge" class="badge badge-ok">سریال: —</span>
       </div>
       <div class="grid-2">
@@ -438,58 +411,60 @@
         </div>
         <div class="field">
           <label>تاریخ شمسی</label>
-          <input id="invDate" type="text" dir="ltr" placeholder="1405/09/26" />
+          <input id="invDate" type="text" dir="ltr" />
         </div>
       </div>
       <div class="grid-2">
         <div class="field">
           <label>نوع تسویه</label>
-          <select id="invPaymentType">
-            <option value="نقدی">نقدی (ثبت خودکار درآمد)</option>
-            <option value="امانی">امانی (پیگیری پرداخت بعدی)</option>
+          <select id="invPaymentType" onchange="toggleInvoiceAccountFields()">
+            <option value="نقدی">نقدی (واریز فوری به حساب)</option>
+            <option value="امانی">غیرنقدی / نسیه (تسویه بعدی)</option>
           </select>
         </div>
         <div class="field">
-          <label>شیوه سفارش</label>
+          <label>کانال فروش</label>
+          <select id="invChannel">
+            <option value="عمده / همکاری">عمده / همکاری</option>
+            <option value="اینستاگرام">اینستاگرام</option>
+            <option value="حضوری / نقدی">حضوری / نقدی</option>
+            <option value="وب‌سایت">وب‌سایت</option>
+            <option value="فروش امانی">فروش امانی</option>
+            <option value="سایر">سایر</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" id="invCashAccountRow">
+        <div class="field">
+          <label>پول به کدام حساب/صندوق واریز شد؟</label>
+          <select id="invAccountId"></select>
+        </div>
+        <div class="field">
+          <label>شیوه سفارش (روی فاکتور)</label>
           <input id="invOrderType" type="text" value="همکاری عمده" />
         </div>
       </div>
-      <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-top:4px; cursor:pointer;">
+      <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-top:2px; cursor:pointer;">
         <input id="invDeductStock" type="checkbox" checked style="width:auto;" />
-        کسر خودکار اقلام این فاکتور از موجودی انبار
+        کسر خودکار اقلام این فاکتور از موجودی انبار اصلی
       </label>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:6px; background:#f5f8f6; padding:7px 9px; border-radius:7px;">
+        💡 برای ارسال <strong>کالای امانی به همکار</strong> بدون ثبت فروش، از تب <strong>🤝 امانی ← حواله ارسال امانی</strong> استفاده کنید.
+      </div>
     </div>
 
     <div class="card">
       <div class="card-title"><span>مشخصات خریدار</span></div>
       <div class="grid-2">
-        <div class="field">
-          <label>نام شخص حقیقی / حقوقی</label>
-          <input id="buyerName" type="text" placeholder="مثلاً: فروشگاه گنجینه" />
-        </div>
-        <div class="field">
-          <label>شماره تلفن</label>
-          <input id="buyerPhone" type="tel" dir="ltr" placeholder="0913..." />
-        </div>
+        <div class="field"><label>نام شخص حقیقی / حقوقی</label><input id="buyerName" type="text" placeholder="مثلاً: فروشگاه گنجینه" /></div>
+        <div class="field"><label>شماره تلفن</label><input id="buyerPhone" type="tel" dir="ltr" placeholder="0913..." /></div>
       </div>
       <div class="grid-3">
-        <div class="field">
-          <label>استان</label>
-          <input id="buyerProvince" type="text" placeholder="اصفهان" />
-        </div>
-        <div class="field">
-          <label>شهر</label>
-          <input id="buyerCity" type="text" placeholder="رفسنجان" />
-        </div>
-        <div class="field">
-          <label>کد پستی ۱۰ رقمی</label>
-          <input id="buyerPostal" type="text" dir="ltr" />
-        </div>
+        <div class="field"><label>استان</label><input id="buyerProvince" type="text" placeholder="اصفهان" /></div>
+        <div class="field"><label>شهر</label><input id="buyerCity" type="text" placeholder="رفسنجان" /></div>
+        <div class="field"><label>کد پستی ۱۰ رقمی</label><input id="buyerPostal" type="text" dir="ltr" /></div>
       </div>
-      <div class="field">
-        <label>نشانی کامل</label>
-        <input id="buyerAddress" type="text" placeholder="خیابان، کوچه، پلاک..." />
-      </div>
+      <div class="field"><label>نشانی کامل</label><input id="buyerAddress" type="text" placeholder="خیابان، کوچه، پلاک..." /></div>
     </div>
 
     <div class="card">
@@ -499,7 +474,7 @@
         <button class="btn btn-accent" type="button" onclick="addSelectedProduct()">+ افزودن</button>
       </div>
       <div id="invoiceItemsList"></div>
-      <div id="invoiceTotalSummary" style="margin-top:10px; padding:10px; background:#e9efec; border-radius:9px; font-weight:700; display:flex; justify-content:space-between;">
+      <div style="margin-top:10px; padding:10px; background:#e9efec; border-radius:9px; font-weight:700; display:flex; justify-content:space-between;">
         <span>مبلغ قابل پرداخت:</span>
         <span id="liveGrandTotal">۰ ریال</span>
       </div>
@@ -516,161 +491,314 @@
     </div>
   </div>
 
-  <!-- ==================== تب ۲: پیگیری فاکتورها و امانی‌ها ==================== -->
+  <!-- ==================== تب ۲: مدیریت تخصصی فروش امانی ==================== -->
   <div id="tab-consignments" class="tab-pane">
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="lbl">مجموع امانی‌های تسویه‌نشده</div>
-        <div id="unpaidConsignmentSum" class="val text-warning">۰ ریال</div>
-      </div>
-      <div class="stat-box">
-        <div class="lbl">تعداد فاکتور امانی باز</div>
-        <div id="unpaidConsignmentCount" class="val">۰</div>
-      </div>
-    </div>
-
     <div class="toggle-group">
-      <button id="flt-unpaid" class="active" onclick="setInvoiceFilter('unpaid')">امانی‌های باز</button>
-      <button id="flt-all" onclick="setInvoiceFilter('all')">همه فاکتورها</button>
-      <button id="flt-paid" onclick="setInvoiceFilter('paid')">تسویه‌شده‌ها</button>
+      <button id="csub-btn-warehouses" class="active" onclick="switchConsSub('warehouses')">🏪 انبار امانی همکاران</button>
+      <button id="csub-btn-dispatch" onclick="switchConsSub('dispatch')">➕ حواله ارسال امانی</button>
+      <button id="csub-btn-legacy" onclick="switchConsSub('legacy')">🧾 فاکتورهای نسیه</button>
     </div>
 
-    <div id="invoicesListContainer"></div>
+    <!-- زیرتب ۱ امانی: انبار مجازی به ازای هر همکار -->
+    <div id="csub-warehouses" class="sub-pane active">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="lbl">ارزش کالای امانی نزد همکاران</div>
+          <div id="consTotalGoodsValue" class="val text-info">۰ ریال</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">مانده طلب از فروش‌های قطعی</div>
+          <div id="consTotalReceivable" class="val text-warning">۰ ریال</div>
+        </div>
+      </div>
+      <div id="consPartnersContainer"></div>
+    </div>
+
+    <!-- زیرتب ۲ امانی: حواله ارسال کالای امانی به همکار -->
+    <div id="csub-dispatch" class="sub-pane">
+      <div class="card">
+        <div class="card-title"><span>حواله انتقال از انبار اصلی به انبار امانی همکار</span></div>
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:10px;">
+          این حواله کالا را از انبار اصلی کم و به انبار مجازی همکار اضافه می‌کند (بدون ثبت فروش غیرواقعی).
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>نام همکار / فروشگاه</label>
+            <input id="dispPartnerName" type="text" list="consPartnerList" placeholder="مثلاً: فروشگاه گنجینه" />
+            <datalist id="consPartnerList"></datalist>
+          </div>
+          <div class="field">
+            <label>شماره تماس همکار</label>
+            <input id="dispPartnerPhone" type="tel" dir="ltr" placeholder="09..." />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>تاریخ ارسال (شمسی)</label>
+            <input id="dispDate" type="text" dir="ltr" />
+          </div>
+          <div class="field">
+            <label>درصد پورسانت / تخفیف پیش‌فرض همکار (%)</label>
+            <input id="dispComm" type="number" min="0" max="100" value="25" />
+          </div>
+        </div>
+        <div class="field">
+          <label>توضیحات حواله</label>
+          <input id="dispNote" type="text" placeholder="نحوه ارسال، تحویل‌گیرنده و..." />
+        </div>
+
+        <div class="grid-2" style="grid-template-columns: 2fr 1fr; margin:10px 0 8px;">
+          <select id="dispProductPicker"></select>
+          <button class="btn btn-accent" type="button" onclick="addDispatchItem()">+ افزودن کالا</button>
+        </div>
+        <div id="dispItemsList"></div>
+
+        <label style="display:flex; align-items:center; gap:8px; font-size:12px; margin:10px 0; cursor:pointer;">
+          <input id="dispSendPng" type="checkbox" checked style="width:auto;" />
+          ارسال تصویر حواله امانی به تلگرام (برای فوروارد به همکار)
+        </label>
+        <button class="btn btn-primary" type="button" onclick="submitConsignmentDispatch()">📦 ثبت حواله انتقال امانی</button>
+      </div>
+    </div>
+
+    <!-- زیرتب ۳ امانی: فاکتورهای نسیه / امانی ثبت‌شده -->
+    <div id="csub-legacy" class="sub-pane">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="lbl">مجموع فاکتورهای تسویه‌نشده</div>
+          <div id="unpaidConsignmentSum" class="val text-warning">۰ ریال</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">تعداد فاکتور باز</div>
+          <div id="unpaidConsignmentCount" class="val">۰</div>
+        </div>
+      </div>
+      <div class="toggle-group">
+        <button id="flt-unpaid" class="active" onclick="setInvoiceFilter('unpaid')">باز / تسویه‌نشده</button>
+        <button id="flt-all" onclick="setInvoiceFilter('all')">همه فاکتورها</button>
+        <button id="flt-paid" onclick="setInvoiceFilter('paid')">تسویه‌شده‌ها</button>
+      </div>
+      <div id="invoicesListContainer"></div>
+    </div>
   </div>
 
-  <!-- ==================== تب ۳: دخل و خرج، گزارش بازه‌ای و نمودار ==================== -->
+  <!-- ==================== تب ۳: شراکت دو نفره، کیف‌پول‌ها و مالی ==================== -->
   <div id="tab-finance" class="tab-pane">
-    <button id="backupExcelBtn" class="btn btn-outline" style="display:none; width:100%; margin-bottom:12px;" type="button" onclick="requestExcelBackup()">
-      💾 ارسال فایل اکسل بکاپ (.xlsx) به تلگرام
-    </button>
-
-    <div class="card">
-      <div class="card-title"><span>ثبت ورودی / خروجی جدید</span></div>
-      <div class="toggle-group">
-        <button id="txTypeExpense" class="active" onclick="setTxType('expense')">➖ ثبت هزینه (خروجی)</button>
-        <button id="txTypeIncome" onclick="setTxType('income')">➕ ثبت درآمد (ورودی)</button>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label>مبلغ (ریال)</label>
-          <input id="txAmount" type="number" placeholder="مثلاً 2500000" />
-        </div>
-        <div class="field">
-          <label>تاریخ شمسی</label>
-          <input id="txDate" type="text" dir="ltr" />
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label>دسته‌بندی</label>
-          <input id="txCategory" type="text" list="catSuggestions" placeholder="مواد اولیه، ارسال، اجاره..." />
-          <datalist id="catSuggestions">
-            <option value="مواد اولیه و تولید"></option>
-            <option value="بسته‌بندی و چاپ"></option>
-            <option value="حمل‌ونقل و پست"></option>
-            <option value="تبلیغات و اینستاگرام"></option>
-            <option value="حقوق و دستمزد"></option>
-            <option value="اجاره و قبوض"></option>
-            <option value="فروش نقدی"></option>
-            <option value="فروش مستقیم / آنلاین"></option>
-            <option value="سایر"></option>
-          </datalist>
-        </div>
-        <div class="field" id="txUserSelectWrap" style="display:none;">
-          <label>ثبت به نام کاربر و نقش</label>
-          <select id="txUserSelect"></select>
-        </div>
-      </div>
-      <div class="field">
-        <label>توضیحات</label>
-        <input id="txDesc" type="text" placeholder="شرح دقیق هزینه یا درآمد..." />
-      </div>
-      <button class="btn btn-primary" type="button" onclick="submitTransaction()">ثبت در سیستم مالی</button>
+    <div class="toggle-group">
+      <button id="fsub-btn-wallets" class="active" onclick="switchFinSub('wallets')">💳 کیف‌پول و تسویه</button>
+      <button id="fsub-btn-add" onclick="switchFinSub('add')">➕ ثبت تراکنش</button>
+      <button id="fsub-btn-reports" onclick="switchFinSub('reports')">📊 گزارش و نمودار</button>
     </div>
 
-    <!-- گزارش بازه‌ای ۱ ماهه / ۳ ماهه / ۶ ماهه / ۱ ساله -->
-    <div class="card">
-      <div class="card-title">
-        <span>گزارش درآمد و مخارج بر اساس بازه</span>
-      </div>
-
-      <div class="toggle-group" style="margin-bottom:8px;">
-        <button id="per-1m" class="active" onclick="setFinancePeriod('1m')">ماهانه</button>
-        <button id="per-3m" onclick="setFinancePeriod('3m')">فصلی (۳ ماهه)</button>
-        <button id="per-6m" onclick="setFinancePeriod('6m')">۶ ماهه</button>
-        <button id="per-12m" onclick="setFinancePeriod('12m')">سالانه</button>
-        <button id="per-all" onclick="setFinancePeriod('all')">کل</button>
-      </div>
-
-      <div id="periodNavBar" class="period-nav-bar">
-        <button class="btn btn-outline btn-sm" type="button" onclick="shiftFinancePeriod(-1)">◀ قبلی</button>
-        <div class="period-nav-title">
-          <strong id="financePeriodTitle">ماه جاری</strong>
-          <small id="financePeriodLabel">—</small>
+    <!-- زیرتب ۱ مالی: کیف‌پول‌ها، تراز شرکا و دکمه تسویه حساب -->
+    <div id="fsub-wallets" class="sub-pane active">
+      <div class="card">
+        <div class="card-title">
+          <span>تراز لحظه‌ای پول شرکت نزد شرکا</span>
+          <button id="partnerSettingsBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="openPartnershipSettingsModal()">⚙️ تنظیمات</button>
         </div>
-        <button class="btn btn-outline btn-sm" type="button" onclick="shiftFinancePeriod(1)">بعدی ▶</button>
+        <div id="partnerBalancesGrid" class="grid-2" style="margin-bottom:10px;"></div>
+        <button class="btn btn-primary" type="button" onclick="openPartnerSettlementModal()">⚖️ محاسبه و تسویه حساب شرکا</button>
       </div>
 
-      <div class="period-meta-row">
-        <span style="font-size:11.5px;">انتخاب سریع ماه شمسی:</span>
-        <select id="financeMonthFilter" onchange="onSelectSpecificMonth()" style="width:auto; min-width:130px; padding:4px 8px; font-size:12px;"></select>
-      </div>
-
-      <div class="stats-grid" style="grid-template-columns: 1fr 1fr 1fr;">
-        <div class="stat-box">
-          <div class="lbl">کل درآمد</div>
-          <div id="finIncome" class="val text-success">۰</div>
+      <div class="card">
+        <div class="card-title">
+          <span>موجودی لحظه‌ای حساب‌ها و صندوق‌ها</span>
+          <span id="totalLiquidityBadge" class="badge badge-ok">کل: ۰ ریال</span>
         </div>
-        <div class="stat-box">
-          <div class="lbl">کل مخارج</div>
-          <div id="finExpense" class="val text-danger">۰</div>
-        </div>
-        <div class="stat-box">
-          <div class="lbl">تراز / سود</div>
-          <div id="finNet" class="val">۰</div>
-        </div>
+        <div id="accountsListContainer"></div>
       </div>
 
-      <!-- دسته‌بندی درآمدها در این بازه -->
-      <div style="border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;">
-        <div class="cat-section-title" style="margin-top:0; color:var(--success);">
-          <span>📈 دسته‌بندی درآمدها در این بازه</span>
-          <span id="incCatCount" class="badge badge-ok">۰ دسته</span>
+      <button id="backupExcelBtn" class="btn btn-outline" style="display:none; width:100%; margin-bottom:12px;" type="button" onclick="requestExcelBackup()">
+        💾 ارسال فایل اکسل بکاپ کامل (.xlsx) به تلگرام
+      </button>
+    </div>
+
+    <!-- زیرتب ۲ مالی: ثبت ۴ نوع تراکنش مالی -->
+    <div id="fsub-add" class="sub-pane">
+      <div class="card">
+        <div class="card-title"><span>ثبت تراکنش جدید (۴ حالت تفکیک‌شده)</span></div>
+        <div class="toggle-group">
+          <button id="txMode-expense" class="active" onclick="setTxMode('expense')">➖ هزینه شرکتی</button>
+          <button id="txMode-income" onclick="setTxMode('income')">➕ دریافت فروش</button>
+          <button id="txMode-transfer" onclick="setTxMode('transfer')">🔄 انتقال حساب</button>
+          <button id="txMode-partner" onclick="setTxMode('partner')">👤 برداشت/آورده</button>
         </div>
-        <div id="incomeCatBreakdown"></div>
-      </div>
 
-      <!-- دسته‌بندی مخارج در این بازه -->
-      <div style="border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:14px;">
-        <div class="cat-section-title" style="margin-top:0; color:var(--danger);">
-          <span>📉 دسته‌بندی مخارج در این بازه</span>
-          <span id="expCatCount" class="badge badge-err">۰ دسته</span>
+        <div id="txModeHint" style="font-size:11.5px; color:var(--muted); background:#f5f8f6; padding:7px 9px; border-radius:7px; margin-bottom:10px;">
+          هزینه‌های شرکتی را ثبت کنید و مشخص کنید از کدام کارت یا صندوق پرداخت شده است.
         </div>
-        <div id="expenseCatBreakdown"></div>
-      </div>
 
-      <!-- نمودار میله‌ای ماهانه -->
-      <div style="margin-bottom:14px;">
-        <canvas id="monthlyBarChart" height="210"></canvas>
-      </div>
+        <!-- فیلد اختصاصی برداشت / آورده شریک -->
+        <div id="txPartnerFields" style="display:none;" class="grid-2">
+          <div class="field">
+            <label>کدام شریک؟</label>
+            <select id="txPartnerId"></select>
+          </div>
+          <div class="field">
+            <label>نوع عملیات شریک</label>
+            <select id="txPartnerAction">
+              <option value="partner_draw">برداشت شخصی (علی‌الحساب سود)</option>
+              <option value="partner_inject">آورده / قرض شخصی به شرکت</option>
+            </select>
+          </div>
+        </div>
 
-      <!-- نمودار دایره‌ای -->
-      <div class="toggle-group">
-        <button id="pieExpCat" class="active" onclick="setPieMode('expense_cat')">نمودار مخارج (دسته)</button>
-        <button id="pieIncCat" onclick="setPieMode('income_cat')">نمودار درآمدها (دسته)</button>
-        <button id="pieExpUser" onclick="setPieMode('expense_user')">مخارج (کاربر و نقش)</button>
-      </div>
-      <div style="max-width:300px; margin:0 auto;">
-        <canvas id="expensePieChart" height="220"></canvas>
+        <!-- حساب مبدأ / مقصد -->
+        <div class="grid-2">
+          <div class="field">
+            <label id="txAccountLabel">از کدام کارت / صندوق پرداخت شد؟</label>
+            <select id="txAccountId"></select>
+          </div>
+          <div class="field" id="txToAccountWrap" style="display:none;">
+            <label>به کدام حساب / صندوق واریز شد؟</label>
+            <select id="txToAccountId"></select>
+          </div>
+          <div class="field" id="txChannelWrap" style="display:none;">
+            <label>کانال فروش</label>
+            <select id="txChannel">
+              <option value="اینستاگرام">اینستاگرام</option>
+              <option value="حضوری / نقدی">حضوری / نقدی</option>
+              <option value="عمده / همکاری">عمده / همکاری</option>
+              <option value="وب‌سایت">وب‌سایت</option>
+              <option value="فروش امانی">فروش امانی</option>
+              <option value="سایر">سایر</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>مبلغ (ریال)</label>
+            <input id="txAmount" type="number" placeholder="مثلاً 2500000" />
+          </div>
+          <div class="field">
+            <label>تاریخ شمسی</label>
+            <input id="txDate" type="text" dir="ltr" />
+          </div>
+        </div>
+
+        <div class="grid-2" id="txCategoryRow">
+          <div class="field">
+            <label>دسته‌بندی</label>
+            <input id="txCategory" type="text" list="catSuggestions" placeholder="مواد اولیه، تبلیغات، پست..." />
+            <datalist id="catSuggestions">
+              <option value="مواد اولیه و تولید"></option>
+              <option value="بسته‌بندی و چاپ"></option>
+              <option value="حمل‌ونقل و پیک"></option>
+              <option value="تبلیغات و اینستاگرام"></option>
+              <option value="حقوق و دستمزد"></option>
+              <option value="اجاره و قبوض"></option>
+              <option value="فروش اینستاگرام"></option>
+              <option value="فروش حضوری / نقدی"></option>
+              <option value="فروش عمده"></option>
+              <option value="فروش وب‌سایت"></option>
+              <option value="سایر"></option>
+            </datalist>
+          </div>
+          <div class="field" id="txUserSelectWrap" style="display:none;">
+            <label>ثبت‌کننده (کاربر و نقش)</label>
+            <select id="txUserSelect"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>توضیحات</label>
+          <input id="txDesc" type="text" placeholder="شرح دقیق تراکنش..." />
+        </div>
+        <button class="btn btn-primary" type="button" onclick="submitTransaction()">ثبت در سیستم مالی</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>تراکنش‌های این بازه</span>
-        <span id="txCountBadge" class="badge badge-ok">۰ مورد</span>
+    <!-- زیرتب ۳ مالی: گزارش دوره‌ای شمسی، تفکیک کانال و نمودارها -->
+    <div id="fsub-reports" class="sub-pane">
+      <div class="card">
+        <div class="card-title"><span>گزارش درآمد، مخارج و سود (بر اساس تقویم شمسی)</span></div>
+
+        <div class="toggle-group" style="margin-bottom:8px;">
+          <button id="per-1m" class="active" onclick="setFinancePeriod('1m')">ماهانه</button>
+          <button id="per-3m" onclick="setFinancePeriod('3m')">فصلی (۳ ماهه)</button>
+          <button id="per-6m" onclick="setFinancePeriod('6m')">۶ ماهه</button>
+          <button id="per-12m" onclick="setFinancePeriod('12m')">سالانه</button>
+          <button id="per-all" onclick="setFinancePeriod('all')">کل</button>
+        </div>
+
+        <div id="periodNavBar" class="period-nav-bar">
+          <button class="btn btn-outline btn-sm" type="button" onclick="shiftFinancePeriod(-1)">◀ قبلی</button>
+          <div class="period-nav-title">
+            <strong id="financePeriodTitle">ماه جاری</strong>
+            <small id="financePeriodLabel">—</small>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" onclick="shiftFinancePeriod(1)">بعدی ▶</button>
+        </div>
+
+        <div class="period-meta-row">
+          <span style="font-size:11.5px;">انتخاب سریع ماه شمسی:</span>
+          <select id="financeMonthFilter" onchange="onSelectSpecificMonth()" style="width:auto; min-width:130px; padding:4px 8px; font-size:12px;"></select>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="stat-box">
+            <div class="lbl">درآمد فروش</div>
+            <div id="finIncome" class="val text-success">۰</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">هزینه شرکتی</div>
+            <div id="finExpense" class="val text-danger">۰</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">سود خالص</div>
+            <div id="finNet" class="val">۰</div>
+          </div>
+        </div>
+
+        <!-- تفکیک فروش بر اساس کانال -->
+        <div style="border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;">
+          <div class="cat-section-title" style="margin-top:0; color:var(--accent);">
+            <span>📡 فروش به تفکیک کانال</span>
+            <span id="channelCatCount" class="badge badge-info">۰ کانال</span>
+          </div>
+          <div id="channelBreakdown"></div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;">
+          <div class="cat-section-title" style="margin-top:0; color:var(--success);">
+            <span>📈 دسته‌بندی درآمدها</span>
+            <span id="incCatCount" class="badge badge-ok">۰ دسته</span>
+          </div>
+          <div id="incomeCatBreakdown"></div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:14px;">
+          <div class="cat-section-title" style="margin-top:0; color:var(--danger);">
+            <span>📉 دسته‌بندی مخارج شرکتی</span>
+            <span id="expCatCount" class="badge badge-err">۰ دسته</span>
+          </div>
+          <div id="expenseCatBreakdown"></div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <canvas id="monthlyBarChart" height="210"></canvas>
+        </div>
+
+        <div class="toggle-group">
+          <button id="pieExpCat" class="active" onclick="setPieMode('expense_cat')">مخارج (دسته)</button>
+          <button id="pieIncCat" onclick="setPieMode('income_cat')">درآمد (دسته)</button>
+          <button id="pieChannel" onclick="setPieMode('channel')">فروش (کانال)</button>
+          <button id="pieExpUser" onclick="setPieMode('expense_user')">مخارج (کاربر)</button>
+        </div>
+        <div style="max-width:300px; margin:0 auto;">
+          <canvas id="expensePieChart" height="220"></canvas>
+        </div>
       </div>
-      <div id="transactionsList"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>لیست کامل تراکنش‌های این بازه</span>
+          <span id="txCountBadge" class="badge badge-ok">۰ مورد</span>
+        </div>
+        <div id="transactionsList"></div>
+      </div>
     </div>
   </div>
 
@@ -679,82 +807,49 @@
     <div id="addProductCard" class="card">
       <div class="card-title"><span>افزودن / ویرایش کالا</span></div>
       <div class="grid-2">
-        <div class="field">
-          <label>کد کالا (یکتا)</label>
-          <input id="pCode" type="text" dir="ltr" placeholder="RNKI-NEW" />
-        </div>
-        <div class="field">
-          <label>نام محصول</label>
-          <input id="pName" type="text" placeholder="نام کالا" />
-        </div>
+        <div class="field"><label>کد کالا (یکتا)</label><input id="pCode" type="text" dir="ltr" placeholder="RNKI-NEW" /></div>
+        <div class="field"><label>نام محصول</label><input id="pName" type="text" placeholder="نام کالا" /></div>
       </div>
       <div class="grid-3">
-        <div class="field">
-          <label>واحد</label>
-          <input id="pUnit" type="text" value="عدد" />
-        </div>
-        <div class="field">
-          <label>قیمت واحد (ریال)</label>
-          <input id="pPrice" type="number" />
-        </div>
-        <div class="field">
-          <label>تخفیف پیش‌فرض (%)</label>
-          <input id="pDisc" type="number" value="0" />
-        </div>
+        <div class="field"><label>واحد</label><input id="pUnit" type="text" value="عدد" /></div>
+        <div class="field"><label>قیمت واحد (ریال)</label><input id="pPrice" type="number" /></div>
+        <div class="field"><label>تخفیف پیش‌فرض (%)</label><input id="pDisc" type="number" value="0" /></div>
       </div>
       <div class="grid-3">
-        <div class="field">
-          <label>مالیات پیش‌فرض (%)</label>
-          <input id="pTax" type="number" value="0" />
-        </div>
-        <div class="field">
-          <label>موجودی فعلی</label>
-          <input id="pStock" type="number" value="0" />
-        </div>
-        <div class="field">
-          <label>حداقل هشدار</label>
-          <input id="pMinStock" type="number" value="5" />
-        </div>
+        <div class="field"><label>مالیات پیش‌فرض (%)</label><input id="pTax" type="number" value="0" /></div>
+        <div class="field"><label>موجودی فعلی</label><input id="pStock" type="number" value="0" /></div>
+        <div class="field"><label>حداقل هشدار</label><input id="pMinStock" type="number" value="5" /></div>
       </div>
       <button class="btn btn-primary" type="button" onclick="saveProductForm()">ذخیره کالا</button>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>موجودی فعلی اقلام</span></div>
+      <div class="card-title"><span>موجودی فعلی انبار اصلی</span></div>
       <div id="inventoryList"></div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>تاریخچه ورود و خروج انبار</span></div>
+      <div class="card-title"><span>کاردکس و تاریخچه ورود و خروج انبار</span></div>
       <div id="stockLogsList"></div>
     </div>
   </div>
 
-  <!-- ==================== تب ۵: مدیریت کاربران و نقش‌ها (فقط مدیر) ==================== -->
+  <!-- ==================== تب ۵: مدیریت کاربران و نقش‌ها ==================== -->
   <div id="tab-users" class="tab-pane">
     <div class="card">
       <div class="card-title"><span>افزودن / ویرایش کاربر و نقش</span></div>
       <div class="grid-2">
-        <div class="field">
-          <label>آیدی عددی تلگرام (از @userinfobot)</label>
-          <input id="uTgId" type="text" dir="ltr" placeholder="123456789" />
-        </div>
-        <div class="field">
-          <label>نام و نام خانوادگی</label>
-          <input id="uName" type="text" placeholder="مثلاً: رضا محمدی" />
-        </div>
+        <div class="field"><label>آیدی عددی تلگرام (از @userinfobot)</label><input id="uTgId" type="text" dir="ltr" placeholder="123456789" /></div>
+        <div class="field"><label>نام و نام خانوادگی</label><input id="uName" type="text" placeholder="مثلاً: رضا محمدی" /></div>
       </div>
       <div class="grid-2">
-        <div class="field">
-          <label>عنوان نقش (ثبت روی هزینه‌ها)</label>
-          <input id="uRoleTitle" type="text" placeholder="مدیر، کارگاه، فروش، تدارکات..." />
-        </div>
+        <div class="field"><label>عنوان نقش</label><input id="uRoleTitle" type="text" placeholder="شریک دوم، فروش، کارگاه..." /></div>
         <div class="field">
           <label>سطح دسترسی</label>
           <select id="uAccessLevel">
             <option value="staff">کارمند (فقط ثبت هزینه و دیدن موجودی)</option>
             <option value="operator">اپراتور (فاکتور، امانی، موجودی، هزینه)</option>
-            <option value="admin">مدیر (دسترسی کامل و همه گزارش‌ها)</option>
+            <option value="admin">مدیر / شریک (دسترسی کامل و تسویه شراکت)</option>
           </select>
         </div>
       </div>
@@ -775,10 +870,10 @@
     <span class="ico">🧾</span><span>فاکتور</span>
   </button>
   <button class="nav-btn" data-tab="consignments" onclick="switchTab('consignments')">
-    <span class="ico">⏳</span><span>امانی‌ها</span>
+    <span class="ico">🤝</span><span>امانی</span>
   </button>
   <button class="nav-btn" data-tab="finance" onclick="switchTab('finance')">
-    <span class="ico">📊</span><span>مالی</span>
+    <span class="ico">💼</span><span>شراکت و مالی</span>
   </button>
   <button class="nav-btn" data-tab="inventory" onclick="switchTab('inventory')">
     <span class="ico">📦</span><span>موجودی</span>
@@ -788,7 +883,7 @@
   </button>
 </div>
 
-<!-- قالب مخفی برای تولید تصویر PNG و PDF دقیقاً شبیه نمونه فاکتور روناکی -->
+<!-- قالب مخفی فاکتور رسمی روناکی -->
 <div id="invoice-render-wrapper">
   <div id="invoice-paper" class="inv-paper">
     <div class="inv-header">
@@ -853,9 +948,7 @@
       <tbody id="pItemsBody"></tbody>
       <tfoot>
         <tr class="total-row">
-          <td colspan="6" class="right">
-            <strong>جمع کل قابل پرداخت (به حروف):</strong> <span id="pGrandTotalWords"></span>
-          </td>
+          <td colspan="6" class="right"><strong>جمع کل قابل پرداخت (به حروف):</strong> <span id="pGrandTotalWords"></span></td>
           <td id="pSumTotal"></td>
           <td>—</td>
           <td id="pSumAfterDisc"></td>
@@ -869,7 +962,7 @@
       <div style="margin-bottom:6px;">
         <strong>شرایط و نحوه فروش:</strong>
         &nbsp;&nbsp;<span id="pPayCash">☑</span> نقدی
-        &nbsp;&nbsp;&nbsp;&nbsp;<span id="pPayCredit">☐</span> غیر نقدی (امانی)
+        &nbsp;&nbsp;&nbsp;&nbsp;<span id="pPayCredit">☐</span> غیر نقدی (نسیه / امانی)
       </div>
       <div><strong>توضیحات:</strong> <span id="pInvNotes"></span></div>
       <div class="inv-signs">
@@ -877,9 +970,7 @@
           <strong>مهر و امضاء فروشنده:</strong>
           <img class="stamp-img" src="stamp.png" alt="مهر فروشنده" onerror="this.style.display='none'" />
         </div>
-        <div class="inv-sign-box">
-          <strong>مهر و امضاء خریدار:</strong>
-        </div>
+        <div class="inv-sign-box"><strong>مهر و امضاء خریدار:</strong></div>
       </div>
     </div>
 
@@ -887,6 +978,11 @@
       شرکت سازه هوشمند روناکی تولیدکننده محصولات آموزشی، سرگرمی و خلاقیت — مستقر در مرکز رشد دانشگاه کردستان
     </div>
   </div>
+</div>
+
+<!-- قالب مخفی برای تولید تصویر گزارش تطبیق امانی و حواله ارسال -->
+<div id="report-render-wrapper">
+  <div id="report-paper" class="rep-paper"></div>
 </div>
 
 <script>
@@ -899,19 +995,24 @@
 
   const STATE = {
     currentUser: null,
+    settings: { partner1_name: 'امیر میرزایی', partner2_name: 'شریک دوم', partner1_share: 50, stagnant_days: 45 },
+    accounts: [],
     products: [],
     nextSerial: '09214301',
     invoices: [],
     transactions: [],
+    consignmentStock: [],
+    consignmentLogs: [],
     stockLogs: [],
     users: [],
     cart: [],
+    dispatchCart: [],
     invoiceFilter: 'unpaid',
-    txType: 'expense',
-    financePeriod: '1m',      // 1m | 3m | 6m | 12m | all | month
-    periodOffset: 0,          // 0 = بازه جاری، -1 = قبلی، +1 = بعدی
+    txMode: 'expense',
+    financePeriod: '1m',
+    periodOffset: 0,
     selectedMonth: '',
-    pieMode: 'expense_cat'    // expense_cat | income_cat | expense_user
+    pieMode: 'expense_cat'
   };
 
   let barChartInst = null;
@@ -926,13 +1027,43 @@
     days %= 12053;
     jy += 4 * Math.floor(days / 1461);
     days %= 1461;
-    if (days > 365) {
-      jy += Math.floor((days - 1) / 365);
-      days = (days - 1) % 365;
-    }
+    if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
     const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
     const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
     return [jy, jm, jd];
+  }
+
+  function jalaliToGregorian(jy, jm, jd) {
+    jy += 1595;
+    let days = -355668 + (365 * jy) + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + jd + (jm < 7 ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+    let gy = 400 * Math.floor(days / 146097);
+    days %= 146097;
+    if (days > 36524) {
+      days--;
+      gy += 100 * Math.floor(days / 36524);
+      days %= 36524;
+      if (days >= 365) days++;
+    }
+    gy += 4 * Math.floor(days / 1461);
+    days %= 1461;
+    if (days > 365) { gy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    let gd = days + 1;
+    const isLeap = (gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0);
+    const sal_a = [0, 31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    let gm = 1;
+    while (gm <= 12 && gd > sal_a[gm]) { gd -= sal_a[gm]; gm++; }
+    return [gy, gm, gd];
+  }
+
+  function daysSinceJalali(jDateStr) {
+    const norm = normalizeJalaliDate(jDateStr);
+    if (!norm) return 0;
+    const [jy, jm, jd] = norm.split('/').map(Number);
+    const [gy, gm, gd] = jalaliToGregorian(jy, jm, jd);
+    const dt = new Date(gy, gm - 1, gd);
+    const now = new Date();
+    const diff = Math.floor((now - dt) / 86400000);
+    return isNaN(diff) ? 0 : Math.max(0, diff);
   }
 
   function getTodayJalaliParts() {
@@ -968,9 +1099,7 @@
   function formatJalaliMonthLabel(ym) {
     const m = toEnDigits(ym).match(/^(\d{4})\/(\d{1,2})$/);
     if (!m) return toFaDigits(ym);
-    const y = Number(m[1]);
-    const mo = Number(m[2]);
-    return `${JALALI_MONTH_NAMES[mo] || toFaDigits(mo)} ${toFaDigits(y)}`;
+    return `${JALALI_MONTH_NAMES[Number(m[2])] || toFaDigits(m[2])} ${toFaDigits(m[1])}`;
   }
 
   function toEnDigits(str) {
@@ -979,9 +1108,8 @@
       .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   }
 
-  // استخراج تاریخ شمسی از شناسه تراکنش (TX-17...) به عنوان پشتیبان قطعی
   function jalaliDateFromTxId(idStr) {
-    const m = String(idStr || '').match(/TX-(\d{12,14})/);
+    const m = String(idStr || '').match(/(?:TX|CL|CS|ST)-(\d{12,14})/);
     if (!m) return '';
     const dt = new Date(Number(m[1]));
     if (isNaN(dt.getTime())) return '';
@@ -990,25 +1118,15 @@
     return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
   }
 
-  // تبدیل و یکسان‌سازی هر نوع فرمت تاریخ (رشته شمسی، تاریخ تبدیل‌شده توسط گوگل‌شیت، فرمت آمریکایی، عدد سریال و پشتیبان شناسه)
   function normalizeJalaliDate(str, fallbackId = '') {
     const clean = toEnDigits(str).trim();
-
     if (clean) {
-      // ۱. فرمت عددی (با یا بدون ساعت در ادامه): 1405/09/26 یا 26/09/1405 یا 9/26/1405
       let m = clean.match(/^(\d{1,4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,4})(?:\s|$|T)/);
       if (m) {
         const a = Number(m[1]), b = Number(m[2]), c = Number(m[3]);
         let y = 0, mo = 0, d = 0;
-        if (a >= 1000) {
-          y = a; mo = b; d = c;
-          if (mo > 12 && d <= 12) { const tmp = mo; mo = d; d = tmp; }
-        } else if (c >= 1000) {
-          y = c;
-          // تشخیص خودکار MM/DD/YYYY در برابر DD/MM/YYYY
-          if (b > 12 && a <= 12) { mo = a; d = b; }
-          else { d = a; mo = b; }
-        }
+        if (a >= 1000) { y = a; mo = b; d = c; if (mo > 12 && d <= 12) { const t = mo; mo = d; d = t; } }
+        else if (c >= 1000) { y = c; if (b > 12 && a <= 12) { mo = a; d = b; } else { d = a; mo = b; } }
         if (y >= 1700 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
           const [jy, jm, jd] = gregorianToJalali(y, mo, d);
           return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
@@ -1018,73 +1136,29 @@
         }
       }
 
-      // ۲. فرمت Date.toString گوگل‌شیت (مثل "Sat Sep 26 1405 00:00:00 GMT+0325 ..." یا "26 Sep 1405")
       let y = 0, mo = 0, d = 0;
       m = clean.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+(\d{1,2})[\s,]+(\d{4})\b/i);
-      if (m) {
-        mo = EN_MONTH_MAP[m[1].slice(0, 3).toLowerCase()];
-        d = Number(m[2]);
-        y = Number(m[3]);
-      } else {
+      if (m) { mo = EN_MONTH_MAP[m[1].slice(0, 3).toLowerCase()]; d = Number(m[2]); y = Number(m[3]); }
+      else {
         m = clean.match(/\b(\d{1,2})[\s,]+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+(\d{4})\b/i);
-        if (m) {
-          d = Number(m[1]);
-          mo = EN_MONTH_MAP[m[2].slice(0, 3).toLowerCase()];
-          y = Number(m[3]);
-        }
+        if (m) { d = Number(m[1]); mo = EN_MONTH_MAP[m[2].slice(0, 3).toLowerCase()]; y = Number(m[3]); }
       }
-
       if (y && mo && d) {
         if (y >= 1700) {
           const [jy, jm, jd] = gregorianToJalali(y, mo, d);
           return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
         }
         if (y >= 1300 && y <= 1500) {
-          // اصلاح اختلاف چنددقیقه‌ای منطقه زمانی قدیمی ایران (مثل 23:55 روز قبل)
-          const timeMatch = clean.match(/\b(\d{2}):(\d{2}):(\d{2})\b/);
-          if (timeMatch && Number(timeMatch[1]) === 23 && Number(timeMatch[2]) >= 50) {
+          const tm = clean.match(/\b(\d{2}):(\d{2}):(\d{2})\b/);
+          if (tm && Number(tm[1]) === 23 && Number(tm[2]) >= 50) {
             const dt = new Date(Date.UTC(y, mo - 1, d) + 86400000);
-            y = dt.getUTCFullYear();
-            mo = dt.getUTCMonth() + 1;
-            d = dt.getUTCDate();
+            y = dt.getUTCFullYear(); mo = dt.getUTCMonth() + 1; d = dt.getUTCDate();
           }
           return `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
         }
       }
-
-      // ۳. فرمت نام ماه فارسی (مثل "26 آذر 1405")
-      for (let i = 1; i <= 12; i++) {
-        const mn = JALALI_MONTH_NAMES[i];
-        if (clean.includes(mn)) {
-          const ymMatch = clean.match(/(\d{4})/);
-          const dayMatch = clean.match(/\b(\d{1,2})\b/);
-          if (ymMatch) {
-            const jy = Number(ymMatch[1]);
-            const jd = dayMatch ? Math.min(Number(dayMatch[1]), 31) : 1;
-            if (jy >= 1300 && jy <= 1500) {
-              return `${jy}/${String(i).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
-            }
-          }
-        }
-      }
-
-      // ۴. عدد سریال تاریخ گوگل‌شیت (مثلاً 46373)
-      if (/^-?\d+(\.\d+)?$/.test(clean)) {
-        const serial = Number(clean);
-        if (serial > 30000 && serial < 70000) {
-          const dt = new Date(Date.UTC(1899, 11, 30) + Math.round(serial) * 86400000);
-          const [jy, jm, jd] = gregorianToJalali(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
-          return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
-        }
-      }
     }
-
-    // ۵. پشتیبان قطعی از روی زمان واقعی ثبت تراکنش در شناسه (TX-timestamp)
-    if (fallbackId) {
-      return jalaliDateFromTxId(fallbackId);
-    }
-
-    return '';
+    return fallbackId ? jalaliDateFromTxId(fallbackId) : '';
   }
 
   function normalizeJalaliMonth(monthStr, fallbackDateStr, fallbackId = '') {
@@ -1092,19 +1166,16 @@
     if (normDate) return normDate.slice(0, 7);
     const clean = toEnDigits(monthStr).trim();
     const m = clean.match(/^(\d{4})[\/\-](\d{1,2})$/);
-    if (m && Number(m[1]) >= 1300 && Number(m[1]) <= 1500) {
-      return `${m[1]}/${m[2].padStart(2, '0')}`;
-    }
+    if (m && Number(m[1]) >= 1300 && Number(m[1]) <= 1500) return `${m[1]}/${m[2].padStart(2, '0')}`;
     const fromDate = normalizeJalaliDate(clean, fallbackId);
     return fromDate ? fromDate.slice(0, 7) : '';
   }
 
-  function toFaDigits(str) {
-    return String(str ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-  }
-
-  function fmtFa(num) {
-    return toFaDigits(Math.round(Number(num) || 0).toLocaleString('en-US'));
+  function toFaDigits(str) { return String(str ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  function fmtFa(num) { return toFaDigits(Math.round(Number(num) || 0).toLocaleString('en-US')); }
+  function fmtSignedFa(num) {
+    const n = Math.round(Number(num) || 0);
+    return (n < 0 ? '-' : '') + fmtFa(Math.abs(n));
   }
 
   function numberToPersianWords(num) {
@@ -1115,35 +1186,20 @@
     const tens = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
     const hundreds = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
     const scales = ['', 'هزار', 'میلیون', 'میلیارد', 'تریلیون'];
-
-    function chunkToWords(n) {
-      const parts = [];
-      const h = Math.floor(n / 100);
-      const rem = n % 100;
-      if (h > 0) parts.push(hundreds[h]);
-      if (rem >= 10 && rem < 20) {
-        parts.push(teens[rem - 10]);
-      } else {
-        const t = Math.floor(rem / 10);
-        const o = rem % 10;
-        if (t > 0) parts.push(tens[t]);
-        if (o > 0) parts.push(ones[o]);
-      }
-      return parts.join(' و ');
+    function chunk(n) {
+      const p = [], h = Math.floor(n / 100), r = n % 100;
+      if (h > 0) p.push(hundreds[h]);
+      if (r >= 10 && r < 20) p.push(teens[r - 10]);
+      else { const t = Math.floor(r / 10), o = r % 10; if (t > 0) p.push(tens[t]); if (o > 0) p.push(ones[o]); }
+      return p.join(' و ');
     }
-
-    const groups = [];
-    let scaleIdx = 0;
+    const g = []; let idx = 0;
     while (num > 0) {
-      const chunk = num % 1000;
-      if (chunk > 0) {
-        const words = chunkToWords(chunk);
-        groups.unshift(scales[scaleIdx] ? `${words} ${scales[scaleIdx]}` : words);
-      }
-      num = Math.floor(num / 1000);
-      scaleIdx++;
+      const c = num % 1000;
+      if (c > 0) { const w = chunk(c); g.unshift(scales[idx] ? `${w} ${scales[idx]}` : w); }
+      num = Math.floor(num / 1000); idx++;
     }
-    return groups.join(' و ') + ' ریال';
+    return g.join(' و ') + ' ریال';
   }
 
   // ================= ارتباط با سرور گوگل =================
@@ -1151,9 +1207,7 @@
     showLoading(loadingMsg);
     try {
       const initData = tg ? tg.initData : '';
-      if (!initData) {
-        throw new Error('لطفاً این مینی‌اپ را از داخل ربات تلگرام باز کنید.');
-      }
+      if (!initData) throw new Error('لطفاً این مینی‌اپ را از داخل ربات تلگرام باز کنید.');
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1167,8 +1221,41 @@
     }
   }
 
+  function getAccountName(id) {
+    const acc = STATE.accounts.find(a => a.id === id);
+    return acc ? acc.name : (id || 'حساب شرکتی');
+  }
+
+  function populateAccountSelects() {
+    const active = STATE.accounts.filter(a => a.active !== false);
+    const opts = active.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+    ['invAccountId', 'txAccountId', 'txToAccountId'].forEach(elId => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const prev = el.value;
+      el.innerHTML = opts;
+      if (prev && active.some(a => a.id === prev)) el.value = prev;
+    });
+    const toEl = document.getElementById('txToAccountId');
+    if (toEl && active.length > 1 && toEl.value === document.getElementById('txAccountId').value) {
+      toEl.value = active[1].id;
+    }
+
+    const pSel = document.getElementById('txPartnerId');
+    if (pSel) {
+      const prevP = pSel.value;
+      pSel.innerHTML = `
+        <option value="p1">شریک ۱ (${STATE.settings.partner1_name})</option>
+        <option value="p2">شریک ۲ (${STATE.settings.partner2_name})</option>
+      `;
+      if (prevP) pSel.value = prevP;
+    }
+  }
+
   function applyBootstrap(data) {
     STATE.currentUser = data.currentUser;
+    STATE.settings = data.settings || STATE.settings;
+    STATE.accounts = data.accounts || [];
     STATE.products = data.products || [];
     STATE.nextSerial = data.nextSerial || '09214301';
     STATE.invoices = (data.invoices || []).map(inv => ({
@@ -1179,16 +1266,20 @@
     STATE.transactions = (data.transactions || []).map(t => {
       const cleanDate = normalizeJalaliDate(t.jalaliDate, t.id);
       const cleanMonth = normalizeJalaliMonth(t.jalaliMonth, cleanDate || t.jalaliDate, t.id);
-      return {
-        ...t,
-        _rawDate: t.jalaliDate,
-        jalaliDate: cleanDate || t.jalaliDate,
-        jalaliMonth: cleanMonth
-      };
+      return { ...t, jalaliDate: cleanDate || t.jalaliDate, jalaliMonth: cleanMonth };
     });
+    STATE.consignmentStock = (data.consignmentStock || []).map(cs => ({
+      ...cs,
+      firstSentDate: normalizeJalaliDate(cs.firstSentDate, cs.id) || cs.firstSentDate,
+      lastActivityDate: normalizeJalaliDate(cs.lastActivityDate, cs.id) || cs.lastActivityDate
+    }));
+    STATE.consignmentLogs = (data.consignmentLogs || []).map(cl => ({
+      ...cl,
+      jalaliDate: normalizeJalaliDate(cl.jalaliDate, cl.id) || cl.jalaliDate
+    }));
     STATE.stockLogs = (data.stockLogs || []).map(l => ({
       ...l,
-      jalaliDate: normalizeJalaliDate(l.jalaliDate) || l.jalaliDate
+      jalaliDate: normalizeJalaliDate(l.jalaliDate, l.id) || l.jalaliDate
     }));
     STATE.users = data.users || [];
 
@@ -1199,12 +1290,17 @@
     const isStaff = u.accessLevel === 'staff';
     document.getElementById('navUsersBtn').style.display = isAdmin ? 'flex' : 'none';
     document.getElementById('backupExcelBtn').style.display = isAdmin ? 'flex' : 'none';
+    document.getElementById('partnerSettingsBtn').style.display = isAdmin ? 'inline-flex' : 'none';
     document.querySelector('[data-tab="invoice"]').style.display = isStaff ? 'none' : 'flex';
     document.querySelector('[data-tab="consignments"]').style.display = isStaff ? 'none' : 'flex';
     document.getElementById('addProductCard').style.display = isStaff ? 'none' : 'block';
+    ['txMode-income', 'txMode-transfer', 'txMode-partner'].forEach(id => {
+      document.getElementById(id).style.display = isStaff ? 'none' : 'inline-block';
+    });
 
     if (isStaff && document.getElementById('tab-invoice').classList.contains('active')) {
       switchTab('finance');
+      switchFinSub('add');
     }
 
     const today = getTodayJalali();
@@ -1212,23 +1308,27 @@
     document.getElementById('serialBadge').textContent = 'سریال: ' + toFaDigits(STATE.nextSerial);
     if (!document.getElementById('invDate').value) document.getElementById('invDate').value = today;
     if (!document.getElementById('txDate').value) document.getElementById('txDate').value = today;
+    if (!document.getElementById('dispDate').value) document.getElementById('dispDate').value = today;
 
     const txUserWrap = document.getElementById('txUserSelectWrap');
     if (isAdmin && STATE.users.length > 0) {
       txUserWrap.style.display = 'block';
-      const sel = document.getElementById('txUserSelect');
-      sel.innerHTML = STATE.users.map(usr =>
+      document.getElementById('txUserSelect').innerHTML = STATE.users.map(usr =>
         `<option value="${usr.name}|||${usr.roleTitle}" ${usr.telegramId === u.telegramId ? 'selected' : ''}>${usr.name} (${usr.roleTitle})</option>`
       ).join('');
     } else {
       txUserWrap.style.display = 'none';
     }
 
+    populateAccountSelects();
     renderProductPicker();
     renderCart();
-    renderConsignments();
+    renderDispatchCart();
+    renderConsignmentWarehouses();
+    renderLegacyInvoices();
+    renderWalletsAndPartners();
     populateMonthFilter();
-    renderFinance();
+    renderFinanceReports();
     renderInventory();
     if (isAdmin) renderUsers();
   }
@@ -1240,7 +1340,23 @@
     document.getElementById('tab-' + tabName).classList.add('active');
     const navBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
     if (navBtn) navBtn.classList.add('active');
-    if (tabName === 'finance') renderFinance();
+    if (tabName === 'finance') { renderWalletsAndPartners(); renderFinanceReports(); }
+  }
+
+  function switchFinSub(sub) {
+    ['wallets', 'add', 'reports'].forEach(s => {
+      document.getElementById('fsub-' + s).classList.toggle('active', s === sub);
+      document.getElementById('fsub-btn-' + s).classList.toggle('active', s === sub);
+    });
+    if (sub === 'reports') renderFinanceReports();
+    if (sub === 'wallets') renderWalletsAndPartners();
+  }
+
+  function switchConsSub(sub) {
+    ['warehouses', 'dispatch', 'legacy'].forEach(s => {
+      document.getElementById('csub-' + s).classList.toggle('active', s === sub);
+      document.getElementById('csub-btn-' + s).classList.toggle('active', s === sub);
+    });
   }
 
   function showLoading(msg) {
@@ -1253,7 +1369,7 @@
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.style.display = 'block';
-    setTimeout(() => { el.style.display = 'none'; }, 3200);
+    setTimeout(() => { el.style.display = 'none'; }, 3400);
   }
 
   function openModal(html) {
@@ -1262,43 +1378,303 @@
   }
   function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
 
-  // ================= بخش ۱: فاکتور =================
-  function renderProductPicker() {
-    const picker = document.getElementById('productPicker');
-    if (!STATE.products.length) {
-      picker.innerHTML = '<option value="">کالایی ثبت نشده</option>';
-      return;
+  // ================= محاسبات دقیق کیف‌پول‌ها و حسابداری شراکت دو نفره =================
+  function computeFinancialEngine() {
+    const balances = {};
+    STATE.accounts.forEach(a => { balances[a.id] = Number(a.initialBalance) || 0; });
+
+    let totalIncome = 0, totalExpense = 0;
+    const partnerStats = {
+      p1: { salesIn: 0, expenseOut: 0, transferIn: 0, transferOut: 0, draws: 0, injections: 0, heldBalance: 0 },
+      p2: { salesIn: 0, expenseOut: 0, transferIn: 0, transferOut: 0, draws: 0, injections: 0, heldBalance: 0 }
+    };
+
+    const ownerOf = id => {
+      const a = STATE.accounts.find(x => x.id === id);
+      return a ? a.owner : 'company';
+    };
+
+    STATE.transactions.forEach(t => {
+      const amt = Number(t.amount) || 0;
+      const acc = t.accountId || 'company_bank';
+      const toAcc = t.toAccountId || '';
+      const ow = ownerOf(acc);
+      const toOw = ownerOf(toAcc);
+
+      if (balances[acc] === undefined) balances[acc] = 0;
+
+      if (t.type === 'income') {
+        balances[acc] += amt;
+        totalIncome += amt;
+        if (partnerStats[ow]) partnerStats[ow].salesIn += amt;
+      } else if (t.type === 'expense') {
+        balances[acc] -= amt;
+        totalExpense += amt;
+        if (partnerStats[ow]) partnerStats[ow].expenseOut += amt;
+      } else if (t.type === 'transfer') {
+        balances[acc] -= amt;
+        if (toAcc) {
+          if (balances[toAcc] === undefined) balances[toAcc] = 0;
+          balances[toAcc] += amt;
+        }
+        if (partnerStats[ow] && ow !== toOw) partnerStats[ow].transferOut += amt;
+        if (partnerStats[toOw] && ow !== toOw) partnerStats[toOw].transferIn += amt;
+      } else if (t.type === 'partner_draw') {
+        balances[acc] -= amt;
+        const pid = t.partnerId === 'p2' ? 'p2' : 'p1';
+        partnerStats[pid].draws += amt;
+      } else if (t.type === 'partner_inject') {
+        balances[acc] += amt;
+        const pid = t.partnerId === 'p2' ? 'p2' : 'p1';
+        partnerStats[pid].injections += amt;
+      }
+    });
+
+    let companyAccountsTotal = 0;
+    let initialTotal = 0;
+    STATE.accounts.forEach(a => {
+      const b = balances[a.id] || 0;
+      initialTotal += Number(a.initialBalance) || 0;
+      if (a.owner === 'p1') partnerStats.p1.heldBalance += b;
+      else if (a.owner === 'p2') partnerStats.p2.heldBalance += b;
+      else companyAccountsTotal += b;
+    });
+
+    const totalProfit = totalIncome - totalExpense;
+    const share1 = (Number(STATE.settings.partner1_share) || 50) / 100;
+    const share2 = 1 - share1;
+
+    // حق کل هر شریک = آورده شخصی + سهم از سود (و موجودی اولیه) - برداشت شخصی
+    const equityPool = totalProfit + initialTotal;
+    const entitlement1 = partnerStats.p1.injections + (equityPool * share1) - partnerStats.p1.draws;
+    const entitlement2 = partnerStats.p2.injections + (equityPool * share2) - partnerStats.p2.draws;
+
+    // حالت الف: حفظ موجودی حساب‌های شرکت (تسویه مستقیم بین دو شریک)
+    const targetHeld1 = entitlement1 - (companyAccountsTotal * share1);
+    const transferToP1KeepCompany = Math.round(targetHeld1 - partnerStats.p1.heldBalance);
+    // اگر مثبت بود: شریک ۲ باید به شریک ۱ بزند | اگر منفی بود: شریک ۱ باید به شریک ۲ بزند
+
+    // حالت ب: تخلیه و تقسیم کل نقدینگی شامل حساب‌های شرکت
+    const netFinalP1 = Math.round(entitlement1 - partnerStats.p1.heldBalance);
+    const netFinalP2 = Math.round(entitlement2 - partnerStats.p2.heldBalance);
+
+    const totalLiquidity = companyAccountsTotal + partnerStats.p1.heldBalance + partnerStats.p2.heldBalance;
+
+    return {
+      balances, partnerStats, companyAccountsTotal, totalLiquidity,
+      totalIncome, totalExpense, totalProfit, share1, share2,
+      entitlement1, entitlement2, transferToP1KeepCompany, netFinalP1, netFinalP2
+    };
+  }
+
+  function renderWalletsAndPartners() {
+    const eng = computeFinancialEngine();
+    const p1Name = STATE.settings.partner1_name || 'شریک ۱';
+    const p2Name = STATE.settings.partner2_name || 'شریک ۲';
+    const s1Pct = Math.round(eng.share1 * 100);
+    const s2Pct = 100 - s1Pct;
+
+    function partnerCardHtml(key, name, pct, stat) {
+      const b = stat.heldBalance;
+      const cls = b > 0 ? 'text-warning' : (b < 0 ? 'text-info' : 'text-success');
+      const hint = b > 0
+        ? 'نزد شریک است (بدهکار به شرکت)'
+        : (b < 0 ? 'طلبکار از شرکت (بیشتر خرج کرده)' : 'تراز کاملاً صاف');
+      return `
+        <div class="partner-card">
+          <div class="p-name"><span>${name}</span><span class="badge badge-ok">${toFaDigits(pct)}٪</span></div>
+          <div class="p-bal ${cls}">${fmtSignedFa(b)} <small style="font-size:10.5px;">ریال</small></div>
+          <div class="p-hint ${cls}">${hint}</div>
+          <div class="p-meta">
+            دریافتی فروش: ${fmtFa(stat.salesIn)}<br/>
+            هزینه پرداختی: ${fmtFa(stat.expenseOut)}<br/>
+            آورده: ${fmtFa(stat.injections)} | برداشت: ${fmtFa(stat.draws)}
+          </div>
+        </div>
+      `;
     }
-    picker.innerHTML = STATE.products.map(p =>
-      `<option value="${p.code}">${p.name} (موجودی: ${toFaDigits(p.stock)})</option>`
-    ).join('');
+
+    document.getElementById('partnerBalancesGrid').innerHTML =
+      partnerCardHtml('p1', p1Name, s1Pct, eng.partnerStats.p1) +
+      partnerCardHtml('p2', p2Name, s2Pct, eng.partnerStats.p2);
+
+    document.getElementById('totalLiquidityBadge').textContent = 'جمع کل: ' + fmtSignedFa(eng.totalLiquidity) + ' ریال';
+
+    const isAdmin = STATE.currentUser && STATE.currentUser.accessLevel === 'admin';
+    const iconMap = { bank: '🏦', cash: '💵', gateway: '🌐' };
+    document.getElementById('accountsListContainer').innerHTML = STATE.accounts.map(acc => {
+      const bal = eng.balances[acc.id] || 0;
+      const cls = bal > 0 ? 'text-success' : (bal < 0 ? 'text-danger' : '');
+      return `
+        <div class="wallet-row">
+          <div>
+            <strong>${iconMap[acc.type] || '💳'} ${acc.name}</strong>
+            ${acc.initialBalance ? `<div style="font-size:10.5px; color:var(--muted);">موجودی اولیه: ${fmtSignedFa(acc.initialBalance)} ریال</div>` : ''}
+          </div>
+          <div style="text-align:left; display:flex; align-items:center; gap:6px;">
+            <strong class="${cls}">${fmtSignedFa(bal)} ریال</strong>
+            ${isAdmin ? `<button class="btn btn-outline btn-sm" style="padding:3px 6px;" onclick="openAccountEditModal('${acc.id}')">✎</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openPartnerSettlementModal() {
+    const eng = computeFinancialEngine();
+    const p1 = STATE.settings.partner1_name || 'شریک ۱';
+    const p2 = STATE.settings.partner2_name || 'شریک ۲';
+    const amt = Math.abs(eng.transferToP1KeepCompany);
+
+    let settlementText = '✅ حساب بین دو شریک کاملاً صاف است و نیازی به کارت‌به‌کارت نیست.';
+    let quickBtn = '';
+    if (amt >= 1000) {
+      const fromName = eng.transferToP1KeepCompany > 0 ? p2 : p1;
+      const toName = eng.transferToP1KeepCompany > 0 ? p1 : p2;
+      const fromAcc = eng.transferToP1KeepCompany > 0 ? 'p2_bank' : 'p1_bank';
+      const toAcc = eng.transferToP1KeepCompany > 0 ? 'p1_bank' : 'p2_bank';
+      settlementText = `<strong>${fromName}</strong> باید مبلغ <strong style="font-size:15px; color:var(--primary);">${fmtFa(amt)} ریال</strong> به <strong>${toName}</strong> کارت‌به‌کارت کند تا حساب‌ها کاملاً صاف شود.`;
+      if (STATE.currentUser && STATE.currentUser.accessLevel === 'admin') {
+        quickBtn = `<button class="btn btn-success" style="width:100%; margin-top:8px;" onclick="executeQuickSettlement('${fromAcc}','${toAcc}',${amt},'${fromName}','${toName}')">✅ ثبت خودکار این انتقال تسویه در سیستم</button>`;
+      }
+    }
+
+    openModal(`
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--primary);">⚖️ گزارش تسویه حساب شرکا</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal()">بستن</button>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:8px;">
+        <div class="stat-box"><div class="lbl">سود خالص کل شرکت</div><div class="val ${eng.totalProfit>=0?'text-success':'text-danger'}">${fmtSignedFa(eng.totalProfit)} ریال</div></div>
+        <div class="stat-box"><div class="lbl">موجودی حساب‌های شرکت</div><div class="val text-info">${fmtSignedFa(eng.companyAccountsTotal)} ریال</div></div>
+      </div>
+
+      <div style="font-size:12px; background:#fafcfb; border:1px solid var(--border); border-radius:9px; padding:10px; line-height:1.9;">
+        <strong>${p1} (${toFaDigits(Math.round(eng.share1*100))}٪):</strong>
+        سهم کل: ${fmtSignedFa(eng.entitlement1)} | نزد شریک: ${fmtSignedFa(eng.partnerStats.p1.heldBalance)}<br/>
+        <strong>${p2} (${toFaDigits(Math.round(eng.share2*100))}٪):</strong>
+        سهم کل: ${fmtSignedFa(eng.entitlement2)} | نزد شریک: ${fmtSignedFa(eng.partnerStats.p2.heldBalance)}
+      </div>
+
+      <div class="settlement-highlight">
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">حالت ۱: با حفظ موجودی فعلی حساب‌های شرکت (تسویه مستقیم دو شریک)</div>
+        ${settlementText}
+        ${quickBtn}
+      </div>
+
+      <div style="font-size:11.5px; background:#f8f9fa; border:1px dashed var(--border); border-radius:9px; padding:9px; line-height:1.8;">
+        <strong>حالت ۲: در صورت تقسیم کامل موجودی حساب‌های شرکت</strong><br/>
+        • ${p1}: ${eng.netFinalP1 >= 0 ? 'دریافت ' + fmtFa(eng.netFinalP1) : 'پرداخت ' + fmtFa(Math.abs(eng.netFinalP1))} ریال<br/>
+        • ${p2}: ${eng.netFinalP2 >= 0 ? 'دریافت ' + fmtFa(eng.netFinalP2) : 'پرداخت ' + fmtFa(Math.abs(eng.netFinalP2))} ریال
+      </div>
+    `);
+  }
+
+  async function executeQuickSettlement(fromAcc, toAcc, amount, fromName, toName) {
+    if (!confirm(`انتقال داخلی به مبلغ ${fmtFa(amount)} ریال از ${fromName} به ${toName} ثبت شود؟`)) return;
+    closeModal();
+    try {
+      const res = await apiCall({
+        action: 'add_transaction',
+        transaction: {
+          type: 'transfer',
+          amount,
+          jalaliDate: getTodayJalali(),
+          category: 'تسویه حساب شرکا',
+          description: `تسویه حساب شراکت: انتقال از ${fromName} به ${toName}`,
+          accountId: fromAcc,
+          toAccountId: toAcc
+        }
+      }, 'در حال ثبت انتقال تسویه...');
+      applyBootstrap(res.data);
+      showToast('✅ انتقال تسویه ثبت شد و تراز شرکا صاف گردید.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  function openPartnershipSettingsModal() {
+    openModal(`
+      <h3 style="margin:0 0 10px; color:var(--primary);">⚙️ تنظیمات شراکت و هشدار امانی</h3>
+      <div class="field"><label>نام شریک اول</label><input id="setP1Name" type="text" value="${STATE.settings.partner1_name}" /></div>
+      <div class="field"><label>نام شریک دوم</label><input id="setP2Name" type="text" value="${STATE.settings.partner2_name}" /></div>
+      <div class="grid-2">
+        <div class="field"><label>درصد سهم شریک اول (%)</label><input id="setP1Share" type="number" min="0" max="100" value="${STATE.settings.partner1_share}" /></div>
+        <div class="field"><label>هشدار کالای راکد امانی (روز)</label><input id="setStagDays" type="number" min="1" value="${STATE.settings.stagnant_days || 45}" /></div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+        <button class="btn btn-primary" onclick="savePartnershipSettings()">ذخیره تنظیمات</button>
+      </div>
+    `);
+  }
+
+  async function savePartnershipSettings() {
+    const partner1Name = document.getElementById('setP1Name').value.trim();
+    const partner2Name = document.getElementById('setP2Name').value.trim();
+    const partner1Share = Number(document.getElementById('setP1Share').value);
+    const stagnantDays = Number(document.getElementById('setStagDays').value) || 45;
+    closeModal();
+    try {
+      const res = await apiCall({
+        action: 'update_partnership_settings',
+        partner1Name, partner2Name, partner1Share, stagnantDays
+      }, 'در حال ذخیره تنظیمات شراکت...');
+      applyBootstrap(res.data);
+      showToast('✅ تنظیمات شراکت ذخیره شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  function openAccountEditModal(accId) {
+    const acc = STATE.accounts.find(a => a.id === accId);
+    if (!acc) return;
+    openModal(`
+      <h3 style="margin:0 0 10px; color:var(--primary);">ویرایش حساب / موجودی اولیه</h3>
+      <div class="field"><label>نام نمایشی حساب</label><input id="edAccName" type="text" value="${acc.name}" /></div>
+      <div class="field"><label>موجودی اولیه (ریال)</label><input id="edAccInit" type="number" value="${acc.initialBalance || 0}" /></div>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+        <button class="btn btn-primary" onclick="saveAccountEdit('${accId}')">ذخیره</button>
+      </div>
+    `);
+  }
+
+  async function saveAccountEdit(accountId) {
+    const name = document.getElementById('edAccName').value.trim();
+    const initialBalance = Number(document.getElementById('edAccInit').value) || 0;
+    closeModal();
+    try {
+      const res = await apiCall({ action: 'update_account_initial', accountId, name, initialBalance }, 'در حال ذخیره...');
+      applyBootstrap(res.data);
+      showToast('✅ حساب به‌روزرسانی شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  // ================= بخش ۱: فاکتور فروش =================
+  function toggleInvoiceAccountFields() {
+    const isCash = document.getElementById('invPaymentType').value === 'نقدی';
+    document.getElementById('invCashAccountRow').style.display = isCash ? 'grid' : 'none';
+  }
+
+  function renderProductPicker() {
+    const opts = STATE.products.length
+      ? STATE.products.map(p => `<option value="${p.code}">${p.name} (موجودی: ${toFaDigits(p.stock)})</option>`).join('')
+      : '<option value="">کالایی ثبت نشده</option>';
+    document.getElementById('productPicker').innerHTML = opts;
+    document.getElementById('dispProductPicker').innerHTML = opts;
   }
 
   function addSelectedProduct() {
     const code = document.getElementById('productPicker').value;
     const p = STATE.products.find(x => x.code === code);
     if (!p) return;
-    const existing = STATE.cart.find(c => c.code === code);
-    if (existing) {
-      existing.qty += 1;
-    } else {
-      STATE.cart.push({
-        code: p.code, name: p.name, unit: p.unit, qty: 1,
-        unitPrice: p.unitPrice, discount: p.defaultDiscount, tax: p.defaultTax
-      });
-    }
+    const ex = STATE.cart.find(c => c.code === code);
+    if (ex) ex.qty += 1;
+    else STATE.cart.push({ code: p.code, name: p.name, unit: p.unit, qty: 1, unitPrice: p.unitPrice, discount: p.defaultDiscount, tax: p.defaultTax });
     renderCart();
   }
 
-  function updateCartItem(idx, key, val) {
-    STATE.cart[idx][key] = Number(val) || 0;
-    renderCart(false);
-  }
-
-  function removeCartItem(idx) {
-    STATE.cart.splice(idx, 1);
-    renderCart();
-  }
+  function updateCartItem(idx, key, val) { STATE.cart[idx][key] = Number(val) || 0; renderCart(false); }
+  function removeCartItem(idx) { STATE.cart.splice(idx, 1); renderCart(); }
 
   function calcCartTotals() {
     let sumTotal = 0, sumAfterDisc = 0, sumTax = 0, grandTotal = 0;
@@ -1308,24 +1684,19 @@
       const afterDisc = total - discAmt;
       const taxAmt = Math.round(afterDisc * (item.tax / 100));
       const finalAmt = afterDisc + taxAmt;
-      sumTotal += total;
-      sumAfterDisc += afterDisc;
-      sumTax += taxAmt;
-      grandTotal += finalAmt;
+      sumTotal += total; sumAfterDisc += afterDisc; sumTax += taxAmt; grandTotal += finalAmt;
       return { ...item, total, discAmt, afterDisc, taxAmt, finalAmt };
     });
     return { rows, sumTotal, sumAfterDisc, sumTax, grandTotal };
   }
 
-  function renderCart(rebuildList = true) {
+  function renderCart(rebuild = true) {
     const container = document.getElementById('invoiceItemsList');
     const calc = calcCartTotals();
-
-    if (rebuildList) {
-      if (!STATE.cart.length) {
-        container.innerHTML = '<div style="text-align:center; color:var(--muted); padding:12px;">هنوز کالایی به فاکتور اضافه نشده است.</div>';
-      } else {
-        container.innerHTML = calc.rows.map((item, idx) => `
+    if (rebuild) {
+      container.innerHTML = !STATE.cart.length
+        ? '<div style="text-align:center; color:var(--muted); padding:10px;">هنوز کالایی به فاکتور اضافه نشده است.</div>'
+        : calc.rows.map((item, idx) => `
           <div class="item-row">
             <div class="item-head">
               <span>${item.name} <small style="color:var(--muted);">(${item.code})</small></span>
@@ -1342,14 +1713,12 @@
             </div>
           </div>
         `).join('');
-      }
     } else {
       calc.rows.forEach((item, idx) => {
         const el = document.getElementById('rowFinal-' + idx);
         if (el) el.textContent = `جمع: ${fmtFa(item.finalAmt)} ریال`;
       });
     }
-
     document.getElementById('liveGrandTotal').textContent = fmtFa(calc.grandTotal) + ' ریال';
     document.getElementById('liveGrandTotalWords').textContent = 'به حروف: ' + numberToPersianWords(calc.grandTotal);
   }
@@ -1391,21 +1760,16 @@
     document.getElementById('pSumTax').textContent = fmtFa(calc.sumTax);
     document.getElementById('pSumGrand').textContent = fmtFa(calc.grandTotal);
     document.getElementById('pGrandTotalWords').textContent = numberToPersianWords(calc.grandTotal);
-
     document.getElementById('pPayCash').textContent = payType === 'نقدی' ? '☑' : '☐';
     document.getElementById('pPayCredit').textContent = payType === 'امانی' ? '☑' : '☐';
     document.getElementById('pInvNotes').textContent = document.getElementById('invNotes').value || '';
-
     return { calc, serial, jDate, payType };
   }
 
   async function renderInvoiceToCanvas() {
-    if (typeof html2canvas === 'undefined') {
-      throw new Error('ابزار ساخت تصویر هنوز بارگذاری نشده است؛ اتصال اینترنت را بررسی کرده و مجدد تلاش کنید.');
-    }
+    if (typeof html2canvas === 'undefined') throw new Error('ابزار ساخت تصویر هنوز بارگذاری نشده است.');
     populateInvoicePaper();
-    const paper = document.getElementById('invoice-paper');
-    return await html2canvas(paper, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+    return await html2canvas(document.getElementById('invoice-paper'), { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
   }
 
   async function previewInvoiceImage() {
@@ -1413,19 +1777,15 @@
     showLoading('در حال ساخت پیش‌نمایش...');
     try {
       const canvas = await renderInvoiceToCanvas();
-      const imgUrl = canvas.toDataURL('image/png');
       openModal(`
         <div style="font-weight:700; margin-bottom:10px; display:flex; justify-content:space-between;">
           <span>پیش‌نمایش فاکتور</span>
           <button class="btn btn-sm btn-outline" onclick="closeModal()">بستن</button>
         </div>
-        <img src="${imgUrl}" style="width:100%; border:1px solid #ddd; border-radius:6px;" />
+        <img src="${canvas.toDataURL('image/png')}" style="width:100%; border:1px solid #ddd; border-radius:6px;" />
       `);
-    } catch (err) {
-      showToast('❌ ' + err.message);
-    } finally {
-      hideLoading();
-    }
+    } catch (err) { showToast('❌ ' + err.message); }
+    finally { hideLoading(); }
   }
 
   async function issueInvoice() {
@@ -1435,7 +1795,6 @@
       const meta = populateInvoicePaper();
       const canvas = await renderInvoiceToCanvas();
       const pngBase64 = canvas.toDataURL('image/png').split(',').pop().replace(/\s/g, '');
-
       const res = await apiCall({
         action: 'issue_invoice',
         deductStock: document.getElementById('invDeductStock').checked,
@@ -1447,34 +1806,465 @@
           buyerPhone: document.getElementById('buyerPhone').value.trim(),
           orderType: document.getElementById('invOrderType').value.trim(),
           paymentType: meta.payType,
+          accountId: document.getElementById('invAccountId').value,
+          channel: document.getElementById('invChannel').value,
           grandTotal: meta.calc.grandTotal,
           items: meta.calc.rows
         }
-      }, 'در حال ارسال فاکتور به تلگرام و ثبت در سیستم...');
-
+      }, 'در حال ارسال فاکتور و ثبت در حساب‌ها...');
       STATE.cart = [];
       applyBootstrap(res.data);
-      showToast('✅ فاکتور شماره ' + toFaDigits(res.serial) + ' در تلگرام ارسال، در سیستم ثبت و از موجودی کسر شد.');
-    } catch (err) {
-      showToast('❌ ' + err.message);
-    } finally {
-      hideLoading();
-    }
+      showToast('✅ فاکتور شماره ' + toFaDigits(res.serial) + ' ارسال و در سیستم ثبت شد.');
+    } catch (err) { showToast('❌ ' + err.message); }
+    finally { hideLoading(); }
   }
 
-  // ================= بخش ۲: پیگیری امانی‌ها =================
+  // ================= بخش ۲: مدیریت تخصصی فروش امانی =================
+  function addDispatchItem() {
+    const code = document.getElementById('dispProductPicker').value;
+    const p = STATE.products.find(x => x.code === code);
+    if (!p) return;
+    const defaultComm = Number(document.getElementById('dispComm').value) || 0;
+    const ex = STATE.dispatchCart.find(c => c.code === code);
+    if (ex) ex.qty += 1;
+    else STATE.dispatchCart.push({ code: p.code, name: p.name, unit: p.unit, qty: 1, unitPrice: p.unitPrice, commissionPercent: defaultComm });
+    renderDispatchCart();
+  }
+
+  function updateDispatchItem(idx, key, val) { STATE.dispatchCart[idx][key] = Number(val) || 0; }
+  function removeDispatchItem(idx) { STATE.dispatchCart.splice(idx, 1); renderDispatchCart(); }
+
+  function renderDispatchCart() {
+    const el = document.getElementById('dispItemsList');
+    if (!STATE.dispatchCart.length) {
+      el.innerHTML = '<div style="text-align:center; color:var(--muted); padding:10px; font-size:12px;">کالایی برای حواله امانی انتخاب نشده است.</div>';
+      return;
+    }
+    el.innerHTML = STATE.dispatchCart.map((it, idx) => `
+      <div class="item-row">
+        <div class="item-head">
+          <span>${it.name} <small style="color:var(--muted);">(${it.code})</small></span>
+          <button class="btn btn-danger btn-sm" type="button" onclick="removeDispatchItem(${idx})">حذف</button>
+        </div>
+        <div class="grid-3">
+          <div class="field" style="margin:0;"><label>تعداد</label><input type="number" min="1" value="${it.qty}" oninput="updateDispatchItem(${idx},'qty',this.value)" /></div>
+          <div class="field" style="margin:0;"><label>قیمت فروش (ریال)</label><input type="number" value="${it.unitPrice}" oninput="updateDispatchItem(${idx},'unitPrice',this.value)" /></div>
+          <div class="field" style="margin:0;"><label>پورسانت (%)</label><input type="number" min="0" max="100" value="${it.commissionPercent}" oninput="updateDispatchItem(${idx},'commissionPercent',this.value)" /></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function submitConsignmentDispatch() {
+    const partnerName = document.getElementById('dispPartnerName').value.trim();
+    if (!partnerName) return showToast('نام همکار / فروشگاه را وارد کنید.');
+    if (!STATE.dispatchCart.length) return showToast('حداقل یک کالا اضافه کنید.');
+    const jDate = document.getElementById('dispDate').value.trim() || getTodayJalali();
+    const partnerPhone = document.getElementById('dispPartnerPhone').value.trim();
+    const note = document.getElementById('dispNote').value.trim();
+
+    let pngBase64 = '';
+    if (document.getElementById('dispSendPng').checked && typeof html2canvas !== 'undefined') {
+      showLoading('در حال ساخت تصویر حواله امانی...');
+      const rep = document.getElementById('report-paper');
+      const totalQty = STATE.dispatchCart.reduce((s, i) => s + i.qty, 0);
+      const totalVal = STATE.dispatchCart.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+      rep.innerHTML = `
+        <div style="border-bottom:2.5px solid #16382a; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:19px; font-weight:900; color:#16382a;">حواله تحویل کالای امانی روناکی</div>
+            <div style="font-size:12px; color:#555;">فروشگاه سازه هوشمند روناکی</div>
+          </div>
+          <div style="text-align:left; font-size:12.5px;">
+            <div>تاریخ: <strong>${toFaDigits(jDate)}</strong></div>
+            <div>همکار: <strong>${partnerName}</strong></div>
+            ${partnerPhone ? `<div>تلفن: ${toFaDigits(partnerPhone)}</div>` : ''}
+          </div>
+        </div>
+        <table class="inv-table">
+          <thead><tr><th>ردیف</th><th>کد کالا</th><th>شرح کالا</th><th>تعداد</th><th>واحد</th><th>قیمت فروش (ریال)</th><th>پورسانت همکار</th></tr></thead>
+          <tbody>
+            ${STATE.dispatchCart.map((it, i) => `
+              <tr>
+                <td>${toFaDigits(i + 1)}</td>
+                <td dir="ltr">${it.code}</td>
+                <td class="right">${it.name}</td>
+                <td><strong>${toFaDigits(it.qty)}</strong></td>
+                <td>${it.unit}</td>
+                <td>${fmtFa(it.unitPrice)}</td>
+                <td>${toFaDigits(it.commissionPercent)}٪</td>
+              </tr>
+            `).join('')}
+            <tr class="total-row">
+              <td colspan="3" class="right">جمع کل اقلام ارسالی</td>
+              <td>${toFaDigits(totalQty)}</td>
+              <td>—</td>
+              <td colspan="2">ارزش تقریبی: ${fmtFa(totalVal)} ریال</td>
+            </tr>
+          </tbody>
+        </table>
+        ${note ? `<div style="margin:8px 0; font-size:12px;"><strong>توضیحات:</strong> ${note}</div>` : ''}
+        <div class="inv-signs">
+          <div class="inv-sign-box"><strong>مهر و امضاء تحویل‌دهنده (روناکی):</strong><img class="stamp-img" src="stamp.png" onerror="this.style.display='none'" /></div>
+          <div class="inv-sign-box"><strong>مهر و امضاء تحویل‌گیرنده (${partnerName}):</strong></div>
+        </div>
+      `;
+      try {
+        const canvas = await html2canvas(rep, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+        pngBase64 = canvas.toDataURL('image/png').split(',').pop().replace(/\s/g, '');
+      } catch (e) {}
+    }
+
+    try {
+      const res = await apiCall({
+        action: 'consignment_dispatch',
+        partnerName, partnerPhone, jalaliDate: jDate, note,
+        items: STATE.dispatchCart,
+        pngBase64
+      }, 'در حال ثبت حواله و انتقال به انبار امانی...');
+      STATE.dispatchCart = [];
+      document.getElementById('dispNote').value = '';
+      applyBootstrap(res.data);
+      switchConsSub('warehouses');
+      showToast('✅ حواله امانی ثبت و از انبار اصلی به انبار همکار منتقل شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  function computeConsignmentPartners() {
+    const map = {};
+    const stagLimit = Number(STATE.settings.stagnant_days) || 45;
+
+    STATE.consignmentStock.forEach(row => {
+      const p = row.partnerName;
+      if (!map[p]) map[p] = { name: p, phone: row.partnerPhone, items: [], totalCurrentQty: 0, totalGoodsValue: 0, totalSalesNet: 0, totalPaid: 0, stagnantCount: 0 };
+      if (!map[p].phone && row.partnerPhone) map[p].phone = row.partnerPhone;
+      const daysIdle = row.currentQty > 0 ? daysSinceJalali(row.lastActivityDate || row.firstSentDate) : 0;
+      const isStagnant = row.currentQty > 0 && daysIdle >= stagLimit;
+      if (isStagnant) map[p].stagnantCount += 1;
+      map[p].items.push({ ...row, daysIdle, isStagnant });
+      map[p].totalCurrentQty += row.currentQty;
+      map[p].totalGoodsValue += row.currentQty * row.unitPrice;
+    });
+
+    STATE.consignmentLogs.forEach(log => {
+      const p = log.partnerName;
+      if (!p) return;
+      if (!map[p]) map[p] = { name: p, phone: log.partnerPhone, items: [], totalCurrentQty: 0, totalGoodsValue: 0, totalSalesNet: 0, totalPaid: 0, stagnantCount: 0 };
+      if (log.actionType === 'sale') {
+        map[p].totalSalesNet += log.netAmount;
+        if (log.paidStatus === 'پرداخت‌شده') map[p].totalPaid += log.netAmount;
+      } else if (log.actionType === 'payment') {
+        map[p].totalPaid += log.netAmount;
+      }
+    });
+
+    return Object.values(map).map(p => ({
+      ...p,
+      receivable: Math.max(0, p.totalSalesNet - p.totalPaid)
+    }));
+  }
+
+  function renderConsignmentWarehouses() {
+    const partners = computeConsignmentPartners();
+    const totalVal = partners.reduce((s, p) => s + p.totalGoodsValue, 0);
+    const totalRec = partners.reduce((s, p) => s + p.receivable, 0);
+
+    document.getElementById('consTotalGoodsValue').textContent = fmtFa(totalVal) + ' ریال';
+    document.getElementById('consTotalReceivable').textContent = fmtFa(totalRec) + ' ریال';
+
+    document.getElementById('consPartnerList').innerHTML = partners.map(p => `<option value="${p.name}"></option>`).join('');
+
+    const el = document.getElementById('consPartnersContainer');
+    if (!partners.length) {
+      el.innerHTML = `
+        <div class="card" style="text-align:center; color:var(--muted); padding:20px;">
+          هنوز کالایی به انبار امانی همکاران ارسال نشده است.<br/>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px; width:auto;" onclick="switchConsSub('dispatch')">➕ ثبت اولین حواله ارسال امانی</button>
+        </div>`;
+      return;
+    }
+
+    el.innerHTML = partners.map(p => {
+      const safeName = p.name.replace(/'/g, "\\'");
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; flex-wrap:wrap;">
+            <strong>🏪 ${p.name} ${p.phone ? `<small style="color:var(--muted);">(${toFaDigits(p.phone)})</small>` : ''}</strong>
+            <div>
+              ${p.stagnantCount > 0 ? `<span class="badge badge-err">⚠️ ${toFaDigits(p.stagnantCount)} کالای راکد</span>` : ''}
+              <span class="badge badge-info">موجود: ${toFaDigits(p.totalCurrentQty)} عدد</span>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-size:12px; background:#f5f8f6; padding:7px 9px; border-radius:8px; margin-bottom:9px;">
+            <span>ارزش کالای امانی: <strong>${fmtFa(p.totalGoodsValue)}</strong></span>
+            <span>مانده طلب: <strong class="${p.receivable>0?'text-warning':'text-success'}">${fmtFa(p.receivable)} ریال</strong></span>
+          </div>
+
+          ${p.items.map(it => `
+            <div class="item-row" style="padding:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:12.5px;">${it.productName}</strong>
+                <span class="badge ${it.currentQty>0 ? (it.isStagnant ? 'badge-err' : 'badge-ok') : 'badge-info'}">
+                  نزد همکار: ${toFaDigits(it.currentQty)} ${it.unit}
+                </span>
+              </div>
+              <div style="font-size:11px; color:var(--muted); margin:4px 0;">
+                ارسالی: ${toFaDigits(it.sentQty)} • فروش‌رفته: ${toFaDigits(it.soldQty)} • مرجوعی: ${toFaDigits(it.returnedQty)} • پورسانت: ${toFaDigits(it.commissionPercent)}٪
+                ${it.isStagnant ? `<span class="text-danger"> • راکد (${toFaDigits(it.daysIdle)} روز)</span>` : ''}
+              </div>
+              ${it.currentQty > 0 ? `
+                <div style="display:flex; gap:6px; margin-top:5px;">
+                  <button class="btn btn-success btn-sm" onclick="openConsSaleModal('${it.id}')">✅ ثبت فروش قطعی</button>
+                  <button class="btn btn-outline btn-sm" onclick="openConsReturnModal('${it.id}')">↩️ مرجوعی</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+
+          <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+            ${p.receivable > 0 ? `<button class="btn btn-warning btn-sm" onclick="openConsPaymentModal('${safeName}', ${p.receivable})">💰 ثبت دریافت تسویه</button>` : ''}
+            <button class="btn btn-accent btn-sm" onclick="openConsReconciliationModal('${safeName}')">📄 گزارش تطبیق همکار (متن / عکس)</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openConsSaleModal(stockId) {
+    const it = STATE.consignmentStock.find(x => x.id === stockId);
+    if (!it) return;
+    const accOpts = STATE.accounts.filter(a => a.active !== false).map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+    openModal(`
+      <h3 style="margin:0 0 8px; color:var(--primary);">✅ ثبت فروش قطعی از انبار امانی</h3>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">همکار: <strong>${it.partnerName}</strong> | کالا: <strong>${it.productName}</strong> (موجود نزد همکار: ${toFaDigits(it.currentQty)})</div>
+      <div class="grid-3">
+        <div class="field"><label>تعداد فروش</label><input id="csQty" type="number" min="1" max="${it.currentQty}" value="1" oninput="updateConsSalePreview()" /></div>
+        <div class="field"><label>قیمت واحد (ریال)</label><input id="csPrice" type="number" value="${it.unitPrice}" oninput="updateConsSalePreview()" /></div>
+        <div class="field"><label>پورسانت (%)</label><input id="csComm" type="number" min="0" max="100" value="${it.commissionPercent}" oninput="updateConsSalePreview()" /></div>
+      </div>
+      <div id="csNetPreview" style="background:#eef6f1; padding:8px 10px; border-radius:8px; font-size:12.5px; margin-bottom:10px; font-weight:700;"></div>
+      <div class="grid-2">
+        <div class="field"><label>تاریخ فروش</label><input id="csDate" type="text" dir="ltr" value="${getTodayJalali()}" /></div>
+        <div class="field">
+          <label>وضعیت پرداخت</label>
+          <select id="csPaidNow" onchange="document.getElementById('csAccWrap').style.display=this.value==='yes'?'block':'none'">
+            <option value="yes">الان واریز شده (ثبت درآمد)</option>
+            <option value="no">بدهکار (تسویه بعدی)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="csAccWrap"><label>واریز به کدام حساب/صندوق؟</label><select id="csAccountId">${accOpts}</select></div>
+      <div class="field"><label>توضیحات</label><input id="csNote" type="text" placeholder="شرح اختیاری..." /></div>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+        <button class="btn btn-success" onclick="confirmConsSale('${stockId}')">ثبت فروش قطعی</button>
+      </div>
+    `);
+    updateConsSalePreview();
+  }
+
+  function updateConsSalePreview() {
+    const q = Number(document.getElementById('csQty')?.value) || 0;
+    const p = Number(document.getElementById('csPrice')?.value) || 0;
+    const c = Number(document.getElementById('csComm')?.value) || 0;
+    const gross = q * p;
+    const commAmt = Math.round(gross * (c / 100));
+    const net = gross - commAmt;
+    const el = document.getElementById('csNetPreview');
+    if (el) el.innerHTML = `فروش ناخالص: ${fmtFa(gross)} | سهم همکار: ${fmtFa(commAmt)}<br/><span class="text-success">خالص قابل دریافت روناکی: ${fmtFa(net)} ریال</span>`;
+  }
+
+  async function confirmConsSale(stockId) {
+    const qty = Number(document.getElementById('csQty').value) || 0;
+    const unitPrice = Number(document.getElementById('csPrice').value) || 0;
+    const commissionPercent = Number(document.getElementById('csComm').value) || 0;
+    const jalaliDate = document.getElementById('csDate').value.trim() || getTodayJalali();
+    const paidNow = document.getElementById('csPaidNow').value === 'yes';
+    const accountId = document.getElementById('csAccountId').value;
+    const note = document.getElementById('csNote').value.trim();
+    closeModal();
+    try {
+      const res = await apiCall({
+        action: 'consignment_sale',
+        stockId, qty, unitPrice, commissionPercent, jalaliDate, paidNow, accountId, note
+      }, 'در حال ثبت فروش قطعی امانی...');
+      applyBootstrap(res.data);
+      showToast('✅ فروش قطعی ثبت و از انبار امانی همکار کسر شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  function openConsReturnModal(stockId) {
+    const it = STATE.consignmentStock.find(x => x.id === stockId);
+    if (!it) return;
+    openModal(`
+      <h3 style="margin:0 0 8px; color:var(--primary);">↩️ ثبت مرجوعی امانی به انبار اصلی</h3>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">همکار: <strong>${it.partnerName}</strong> | کالا: <strong>${it.productName}</strong> (موجود نزد همکار: ${toFaDigits(it.currentQty)})</div>
+      <div class="grid-2">
+        <div class="field"><label>تعداد مرجوعی</label><input id="crQty" type="number" min="1" max="${it.currentQty}" value="1" /></div>
+        <div class="field"><label>تاریخ</label><input id="crDate" type="text" dir="ltr" value="${getTodayJalali()}" /></div>
+      </div>
+      <div class="field"><label>توضیحات</label><input id="crNote" type="text" placeholder="تحویل به انبار اصلی..." /></div>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+        <button class="btn btn-primary" onclick="confirmConsReturn('${stockId}')">ثبت مرجوعی به انبار</button>
+      </div>
+    `);
+  }
+
+  async function confirmConsReturn(stockId) {
+    const qty = Number(document.getElementById('crQty').value) || 0;
+    const jalaliDate = document.getElementById('crDate').value.trim() || getTodayJalali();
+    const note = document.getElementById('crNote').value.trim();
+    closeModal();
+    try {
+      const res = await apiCall({ action: 'consignment_return', stockId, qty, jalaliDate, note }, 'در حال ثبت مرجوعی...');
+      applyBootstrap(res.data);
+      showToast('✅ کالای مرجوعی به موجودی انبار اصلی بازگشت.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  function openConsPaymentModal(partnerName, receivable) {
+    const accOpts = STATE.accounts.filter(a => a.active !== false).map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+    openModal(`
+      <h3 style="margin:0 0 8px; color:var(--primary);">💰 دریافت تسویه از ${partnerName}</h3>
+      <div style="font-size:12px; margin-bottom:10px;">مانده طلب فعلی: <strong class="text-warning">${fmtFa(receivable)} ریال</strong></div>
+      <div class="grid-2">
+        <div class="field"><label>مبلغ واریزی (ریال)</label><input id="cpAmount" type="number" value="${receivable}" /></div>
+        <div class="field"><label>تاریخ پرداخت</label><input id="cpDate" type="text" dir="ltr" value="${getTodayJalali()}" /></div>
+      </div>
+      <div class="field"><label>به کدام حساب/صندوق واریز شد؟</label><select id="cpAccountId">${accOpts}</select></div>
+      <div class="field"><label>توضیحات</label><input id="cpNote" type="text" placeholder="شماره پیگیری یا توضیحات..." /></div>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+        <button class="btn btn-success" onclick="confirmConsPayment('${partnerName.replace(/'/g,"\\'")}')">ثبت تسویه و درآمد</button>
+      </div>
+    `);
+  }
+
+  async function confirmConsPayment(partnerName) {
+    const amount = Number(document.getElementById('cpAmount').value) || 0;
+    const jalaliDate = document.getElementById('cpDate').value.trim() || getTodayJalali();
+    const accountId = document.getElementById('cpAccountId').value;
+    const note = document.getElementById('cpNote').value.trim();
+    closeModal();
+    try {
+      const res = await apiCall({ action: 'consignment_payment', partnerName, amount, jalaliDate, accountId, note }, 'در حال ثبت تسویه...');
+      applyBootstrap(res.data);
+      showToast('✅ تسویه ثبت و به موجودی حساب انتخابی اضافه شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  function buildReconciliationText(p) {
+    const lines = [
+      `📊 گزارش تطبیق کالای امانی روناکی`,
+      `همکار / فروشگاه: ${p.name}`,
+      `تاریخ گزارش: ${toFaDigits(getTodayJalali())}`,
+      `-------------------------`
+    ];
+    p.items.forEach((it, idx) => {
+      lines.push(`${toFaDigits(idx + 1)}. ${it.productName}: ارسالی ${toFaDigits(it.sentQty)} | فروش ${toFaDigits(it.soldQty)} | مرجوعی ${toFaDigits(it.returnedQty)} | موجودی فعلی: ${toFaDigits(it.currentQty)} ${it.unit}`);
+    });
+    lines.push(`-------------------------`);
+    lines.push(`📦 جمع موجودی فعلی نزد همکار: ${toFaDigits(p.totalCurrentQty)} عدد (ارزش: ${fmtFa(p.totalGoodsValue)} ریال)`);
+    lines.push(`🧾 جمع فروش قطعی خالص: ${fmtFa(p.totalSalesNet)} ریال`);
+    lines.push(`✅ جمع مبالغ دریافتی: ${fmtFa(p.totalPaid)} ریال`);
+    lines.push(`💰 مانده قابل تسویه: ${fmtFa(p.receivable)} ریال`);
+    return lines.join('\n');
+  }
+
+  function openConsReconciliationModal(partnerName) {
+    const p = computeConsignmentPartners().find(x => x.name === partnerName);
+    if (!p) return;
+    const textRep = buildReconciliationText(p);
+    openModal(`
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; color:var(--primary);">📄 گزارش تطبیق ${p.name}</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal()">بستن</button>
+      </div>
+      <textarea id="reconTextArea" rows="10" readonly style="font-size:12px; background:#f8faf9; line-height:1.7;">${textRep}</textarea>
+      <div class="grid-2" style="margin-top:10px;">
+        <button class="btn btn-outline" type="button" onclick="copyReconText()">📋 کپی متن گزارش</button>
+        <button class="btn btn-primary" type="button" onclick="sendReconImageToTelegram('${p.name.replace(/'/g,"\\'")}')">📤 ارسال عکس به تلگرام</button>
+      </div>
+    `);
+  }
+
+  function copyReconText() {
+    const ta = document.getElementById('reconTextArea');
+    ta.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(ta.value);
+    else document.execCommand('copy');
+    showToast('✅ متن گزارش کپی شد؛ می‌توانید مستقیم برای همکار بفرستید.');
+  }
+
+  async function sendReconImageToTelegram(partnerName) {
+    const p = computeConsignmentPartners().find(x => x.name === partnerName);
+    if (!p || typeof html2canvas === 'undefined') return showToast('ابزار ساخت تصویر آماده نیست.');
+    closeModal();
+    showLoading('در حال ساخت تصویر گزارش تطبیق و ارسال به تلگرام...');
+    try {
+      const rep = document.getElementById('report-paper');
+      rep.innerHTML = `
+        <div style="border-bottom:2.5px solid #16382a; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:19px; font-weight:900; color:#16382a;">گزارش تطبیق موجودی و تسویه امانی</div>
+            <div style="font-size:12px; color:#555;">فروشگاه سازه هوشمند روناکی (RONAKI)</div>
+          </div>
+          <div style="text-align:left; font-size:12.5px;">
+            <div>همکار: <strong>${p.name}</strong></div>
+            <div>تاریخ: <strong>${toFaDigits(getTodayJalali())}</strong></div>
+          </div>
+        </div>
+        <table class="inv-table">
+          <thead><tr><th>ردیف</th><th>شرح کالا</th><th>کل ارسالی</th><th>فروخته‌شده</th><th>مرجوعی</th><th>موجودی فعلی</th><th>پورسانت</th></tr></thead>
+          <tbody>
+            ${p.items.map((it, i) => `
+              <tr>
+                <td>${toFaDigits(i + 1)}</td>
+                <td class="right">${it.productName}</td>
+                <td>${toFaDigits(it.sentQty)}</td>
+                <td>${toFaDigits(it.soldQty)}</td>
+                <td>${toFaDigits(it.returnedQty)}</td>
+                <td><strong>${toFaDigits(it.currentQty)} ${it.unit}</strong></td>
+                <td>${toFaDigits(it.commissionPercent)}٪</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div style="border:1.5px solid #16382a; border-radius:8px; padding:12px; background:#f5f8f6; display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px;">
+          <div>موجودی فعلی نزد همکار: <strong>${toFaDigits(p.totalCurrentQty)} عدد</strong></div>
+          <div>ارزش کالای فعلی: <strong>${fmtFa(p.totalGoodsValue)} ریال</strong></div>
+          <div>جمع فروش قطعی خالص: <strong>${fmtFa(p.totalSalesNet)} ریال</strong></div>
+          <div>جمع دریافتی‌ها: <strong>${fmtFa(p.totalPaid)} ریال</strong></div>
+          <div style="grid-column:span 2; border-top:1px dashed #999; padding-top:6px; font-size:14.5px; color:#16382a;">
+            مانده قابل تسویه تا این تاریخ: <strong>${fmtFa(p.receivable)} ریال</strong>
+          </div>
+        </div>
+      `;
+      const canvas = await html2canvas(rep, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+      const pngBase64 = canvas.toDataURL('image/png').split(',').pop().replace(/\s/g, '');
+      await apiCall({
+        action: 'send_image_to_telegram',
+        pngBase64,
+        fileName: 'Consignment-Report.png',
+        caption: `📄 گزارش تطبیق امانی ${p.name} — تاریخ ${toFaDigits(getTodayJalali())}`
+      }, 'در حال ارسال تصویر به تلگرام...');
+      showToast('✅ تصویر گزارش تطبیق در چت تلگرام شما ارسال شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+    finally { hideLoading(); }
+  }
+
+  // ===== فاکتورهای نسیه / امانی قبلی =====
   function setInvoiceFilter(f) {
     STATE.invoiceFilter = f;
-    ['unpaid', 'all', 'paid'].forEach(k => {
-      document.getElementById('flt-' + k).classList.toggle('active', k === f);
-    });
-    renderConsignments();
+    ['unpaid', 'all', 'paid'].forEach(k => document.getElementById('flt-' + k).classList.toggle('active', k === f));
+    renderLegacyInvoices();
   }
 
-  function renderConsignments() {
+  function renderLegacyInvoices() {
     const unpaid = STATE.invoices.filter(i => i.paymentStatus === 'تسویه‌نشده');
-    const unpaidSum = unpaid.reduce((s, i) => s + i.grandTotal, 0);
-    document.getElementById('unpaidConsignmentSum').textContent = fmtFa(unpaidSum) + ' ریال';
+    document.getElementById('unpaidConsignmentSum').textContent = fmtFa(unpaid.reduce((s, i) => s + i.grandTotal, 0)) + ' ریال';
     document.getElementById('unpaidConsignmentCount').textContent = toFaDigits(unpaid.length) + ' فاکتور';
 
     let list = STATE.invoices;
@@ -1483,10 +2273,9 @@
 
     const el = document.getElementById('invoicesListContainer');
     if (!list.length) {
-      el.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">موردی برای نمایش وجود ندارد.</div>';
+      el.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">فاکتوری برای نمایش وجود ندارد.</div>';
       return;
     }
-
     el.innerHTML = list.map(inv => {
       const isUnpaid = inv.paymentStatus === 'تسویه‌نشده';
       return `
@@ -1509,17 +2298,13 @@
   }
 
   function openSettleModal(serial, buyer, amount) {
+    const accOpts = STATE.accounts.filter(a => a.active !== false).map(a => `<option value="${a.id}">${a.name}</option>`).join('');
     openModal(`
-      <h3 style="margin:0 0 10px; color:var(--primary);">ثبت تسویه فاکتور امانی ${toFaDigits(serial)}</h3>
+      <h3 style="margin:0 0 10px; color:var(--primary);">ثبت تسویه فاکتور ${toFaDigits(serial)}</h3>
       <div style="font-size:12.5px; margin-bottom:10px;">خریدار: <strong>${buyer || '—'}</strong> | مبلغ: <strong>${fmtFa(amount)} ریال</strong></div>
-      <div class="field">
-        <label>تاریخ پرداخت (شمسی)</label>
-        <input id="settleDate" type="text" dir="ltr" value="${getTodayJalali()}" />
-      </div>
-      <div class="field">
-        <label>توضیحات پرداخت (شماره پیگیری، کارت به کارت، ...)</label>
-        <input id="settleNote" type="text" placeholder="مثلاً واریز به بانک رفاه" />
-      </div>
+      <div class="field"><label>به کدام حساب/صندوق واریز شد؟</label><select id="settleAccountId">${accOpts}</select></div>
+      <div class="field"><label>تاریخ پرداخت (شمسی)</label><input id="settleDate" type="text" dir="ltr" value="${getTodayJalali()}" /></div>
+      <div class="field"><label>توضیحات پرداخت</label><input id="settleNote" type="text" placeholder="شماره پیگیری..." /></div>
       <div class="grid-2">
         <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
         <button class="btn btn-success" onclick="confirmSettle('${serial}')">تایید و ثبت درآمد</button>
@@ -1530,259 +2315,80 @@
   async function confirmSettle(serial) {
     const paidDate = document.getElementById('settleDate').value.trim();
     const paymentNote = document.getElementById('settleNote').value.trim();
+    const accountId = document.getElementById('settleAccountId').value;
     closeModal();
     try {
-      const res = await apiCall({ action: 'settle_invoice', serial, paidDate, paymentNote }, 'در حال ثبت تسویه...');
+      const res = await apiCall({ action: 'settle_invoice', serial, paidDate, paymentNote, accountId }, 'در حال ثبت تسویه...');
       applyBootstrap(res.data);
-      showToast('✅ تسویه ثبت شد و به درآمد ماهانه اضافه گردید.');
+      showToast('✅ تسویه ثبت و به موجودی حساب انتخابی اضافه شد.');
     } catch (e) { showToast('❌ ' + e.message); }
   }
 
-  // ================= بخش ۳: مالی، گزارش بازه‌ای و دسته‌بندی =================
-  function setTxType(t) {
-    STATE.txType = t;
-    document.getElementById('txTypeExpense').classList.toggle('active', t === 'expense');
-    document.getElementById('txTypeIncome').classList.toggle('active', t === 'income');
-  }
-
-  function setFinancePeriod(period) {
-    STATE.financePeriod = period;
-    STATE.periodOffset = 0;
-    STATE.selectedMonth = '';
-    const sel = document.getElementById('financeMonthFilter');
-    if (sel) sel.value = '';
-    ['1m', '3m', '6m', '12m', 'all'].forEach(p => {
-      const btn = document.getElementById('per-' + p);
-      if (btn) btn.classList.toggle('active', p === period);
+  // ================= بخش ۳: ثبت ۴ نوع تراکنش و گزارش‌های دوره‌ای =================
+  function setTxMode(mode) {
+    STATE.txMode = mode;
+    ['expense', 'income', 'transfer', 'partner'].forEach(m => {
+      document.getElementById('txMode-' + m).classList.toggle('active', m === mode);
     });
-    renderFinance();
-  }
 
-  function shiftFinancePeriod(step) {
-    if (STATE.financePeriod === 'all') return;
-    if (STATE.financePeriod === 'month' && STATE.selectedMonth) {
-      const [yStr, mStr] = STATE.selectedMonth.split('/');
-      const total = Number(yStr) * 12 + (Number(mStr) - 1) + step;
-      const ny = Math.floor(total / 12);
-      const nm = ((total % 12) + 12) % 12 + 1;
-      STATE.selectedMonth = `${ny}/${String(nm).padStart(2, '0')}`;
-      const sel = document.getElementById('financeMonthFilter');
-      if (sel) sel.value = [...sel.options].some(o => o.value === STATE.selectedMonth) ? STATE.selectedMonth : '';
-    } else {
-      STATE.periodOffset += step;
-    }
-    renderFinance();
-  }
-
-  function jumpToMonth(ym) {
-    STATE.financePeriod = 'month';
-    STATE.selectedMonth = ym;
-    STATE.periodOffset = 0;
-    ['1m', '3m', '6m', '12m', 'all'].forEach(p => {
-      const btn = document.getElementById('per-' + p);
-      if (btn) btn.classList.remove('active');
-    });
-    const sel = document.getElementById('financeMonthFilter');
-    if (sel) sel.value = [...sel.options].some(o => o.value === ym) ? ym : '';
-    renderFinance();
-  }
-
-  function onSelectSpecificMonth() {
-    const val = document.getElementById('financeMonthFilter').value;
-    if (!val) {
-      setFinancePeriod('1m');
-      return;
-    }
-    STATE.financePeriod = 'month';
-    STATE.selectedMonth = val;
-    STATE.periodOffset = 0;
-    ['1m', '3m', '6m', '12m', 'all'].forEach(p => {
-      const btn = document.getElementById('per-' + p);
-      if (btn) btn.classList.remove('active');
-    });
-    renderFinance();
-  }
-
-  function setPieMode(m) {
-    STATE.pieMode = m;
-    document.getElementById('pieExpCat').classList.toggle('active', m === 'expense_cat');
-    document.getElementById('pieIncCat').classList.toggle('active', m === 'income_cat');
-    document.getElementById('pieExpUser').classList.toggle('active', m === 'expense_user');
-    renderFinance();
-  }
-
-  function getPeriodRange() {
-    const [curY, curM] = getTodayJalaliParts();
-    const off = STATE.periodOffset || 0;
-
-    if (STATE.financePeriod === 'all') {
-      return { title: 'کل تاریخچه', label: 'تمامی تراکنش‌های ثبت‌شده', startDate: null, endDate: null, showNav: false };
-    }
-
-    if (STATE.financePeriod === 'month' && STATE.selectedMonth) {
-      const [yStr, mStr] = STATE.selectedMonth.split('/');
-      const y = Number(yStr), mo = Number(mStr);
-      const lastDay = getJalaliMonthDays(y, mo);
-      const startDate = `${y}/${String(mo).padStart(2, '0')}/01`;
-      const endDate = `${y}/${String(mo).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`;
-      return {
-        title: `${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
-        label: `۱ ${JALALI_MONTH_NAMES[mo]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
-        startDate, endDate, showNav: true
-      };
-    }
-
-    if (STATE.financePeriod === '1m') {
-      const total = curY * 12 + (curM - 1) + off;
-      const y = Math.floor(total / 12);
-      const mo = ((total % 12) + 12) % 12 + 1;
-      const lastDay = getJalaliMonthDays(y, mo);
-      const startDate = `${y}/${String(mo).padStart(2, '0')}/01`;
-      const endDate = `${y}/${String(mo).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`;
-      return {
-        title: `${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
-        label: `۱ ${JALALI_MONTH_NAMES[mo]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
-        startDate, endDate, showNav: true
-      };
-    }
-
-    if (STATE.financePeriod === '3m') {
-      const curQ = Math.floor((curM - 1) / 3); // 0=بهار, 1=تابستان, 2=پاییز, 3=زمستان
-      const totalQ = curY * 4 + curQ + off;
-      const y = Math.floor(totalQ / 4);
-      const q = ((totalQ % 4) + 4) % 4;
-      const startM = q * 3 + 1;
-      const endM = startM + 2;
-      const lastDay = getJalaliMonthDays(y, endM);
-      const startDate = `${y}/${String(startM).padStart(2, '0')}/01`;
-      const endDate = `${y}/${String(endM).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`;
-      return {
-        title: `فصل ${JALALI_SEASON_NAMES[q]} ${toFaDigits(y)}`,
-        label: `۱ ${JALALI_MONTH_NAMES[startM]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[endM]} ${toFaDigits(y)}`,
-        startDate, endDate, showNav: true
-      };
-    }
-
-    if (STATE.financePeriod === '6m') {
-      const curH = curM <= 6 ? 0 : 1; // 0=نیم‌سال اول، 1=نیم‌سال دوم
-      const totalH = curY * 2 + curH + off;
-      const y = Math.floor(totalH / 2);
-      const h = ((totalH % 2) + 2) % 2;
-      const startM = h === 0 ? 1 : 7;
-      const endM = h === 0 ? 6 : 12;
-      const lastDay = getJalaliMonthDays(y, endM);
-      const startDate = `${y}/${String(startM).padStart(2, '0')}/01`;
-      const endDate = `${y}/${String(endM).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`;
-      return {
-        title: `${h === 0 ? 'نیم‌سال اول' : 'نیم‌سال دوم'} ${toFaDigits(y)}`,
-        label: `۱ ${JALALI_MONTH_NAMES[startM]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[endM]} ${toFaDigits(y)}`,
-        startDate, endDate, showNav: true
-      };
-    }
-
-    // سالانه (12m): فروردین تا پایان اسفند
-    const y = curY + off;
-    const lastDay = getJalaliMonthDays(y, 12);
-    return {
-      title: `سال ${toFaDigits(y)}`,
-      label: `۱ فروردین تا ${toFaDigits(lastDay)} اسفند ${toFaDigits(y)}`,
-      startDate: `${y}/01/01`,
-      endDate: `${y}/12/${String(lastDay).padStart(2, '0')}`,
-      showNav: true
+    const hints = {
+      expense: 'هزینه‌های شرکتی (بسته‌بندی، تبلیغات، خرید کالا، پیک...) را ثبت کنید و بگویید از کدام کارت یا صندوق پرداخت شد.',
+      income: 'فروش‌های مستقیم (اینستاگرام، حضوری، وب‌سایت...) را با کانال فروش و حساب مقصد ثبت کنید.',
+      transfer: 'جابه‌جایی پول بین کارت شرکا، حساب شرکت و صندوق نقدی. این تراکنش نه درآمد است و نه هزینه!',
+      partner: 'برداشت شخصی شریک (علی‌الحساب سود) یا آورده شخصی به شرکت؛ جدا از سود و زیان شرکت محاسبه می‌شود.'
     };
-  }
-
-  function getFilteredTransactionsByPeriod() {
-    const range = getPeriodRange();
-    let list = STATE.transactions;
-
-    if (range.startDate && range.endDate) {
-      list = STATE.transactions.filter(t => {
-        const d = normalizeJalaliDate(t.jalaliDate, t.id);
-        if (d) return d >= range.startDate && d <= range.endDate;
-        const m = t.jalaliMonth;
-        if (m) return m >= range.startDate.slice(0, 7) && m <= range.endDate.slice(0, 7);
-        return false;
-      });
-    }
-
-    // مرتب‌سازی از جدیدترین تاریخ شمسی به قدیمی‌ترین
-    list = [...list].sort((a, b) => {
-      const da = normalizeJalaliDate(a.jalaliDate) || '';
-      const db = normalizeJalaliDate(b.jalaliDate) || '';
-      if (db !== da) return db.localeCompare(da);
-      return String(b.id || '').localeCompare(String(a.id || ''));
-    });
-
-    return { list, ...range };
-  }
-
-  function renderCategoryBreakdown(containerId, countBadgeId, txList, totalAmount, barClass) {
-    const el = document.getElementById(containerId);
-    const badge = document.getElementById(countBadgeId);
-    const map = {};
-
-    txList.forEach(t => {
-      const cat = (t.category || 'سایر').trim();
-      if (!map[cat]) map[cat] = { amount: 0, count: 0 };
-      map[cat].amount += t.amount;
-      map[cat].count += 1;
-    });
-
-    const sorted = Object.entries(map).sort((a, b) => b[1].amount - a[1].amount);
-    badge.textContent = toFaDigits(sorted.length) + ' دسته';
-
-    if (!sorted.length) {
-      el.innerHTML = '<div style="font-size:12px; color:var(--muted); text-align:center; padding:6px;">در این بازه موردی ثبت نشده است.</div>';
-      return;
-    }
-
-    el.innerHTML = sorted.map(([cat, info]) => {
-      const pct = totalAmount > 0 ? Math.round((info.amount / totalAmount) * 100) : 0;
-      return `
-        <div class="cat-row">
-          <div class="cat-row-top">
-            <span><strong>${cat}</strong> <small style="color:var(--muted);">(${toFaDigits(info.count)} مورد • ${toFaDigits(pct)}٪)</small></span>
-            <strong>${fmtFa(info.amount)} ریال</strong>
-          </div>
-          <div class="cat-bar-bg">
-            <div class="cat-bar-fill ${barClass}" style="width:${Math.max(pct, 2)}%;"></div>
-          </div>
-        </div>
-      `;
-    }).join('');
+    const accLabels = {
+      expense: 'از کدام کارت / صندوق پرداخت شد؟',
+      income: 'به کدام کارت / صندوق واریز شد؟',
+      transfer: 'از حساب مبدأ (خروج پول)',
+      partner: 'حساب / صندوق مربوطه'
+    };
+    document.getElementById('txModeHint').textContent = hints[mode];
+    document.getElementById('txAccountLabel').textContent = accLabels[mode];
+    document.getElementById('txToAccountWrap').style.display = mode === 'transfer' ? 'block' : 'none';
+    document.getElementById('txChannelWrap').style.display = mode === 'income' ? 'block' : 'none';
+    document.getElementById('txPartnerFields').style.display = mode === 'partner' ? 'grid' : 'none';
+    document.getElementById('txCategoryRow').style.display = (mode === 'expense' || mode === 'income') ? 'grid' : 'none';
   }
 
   async function submitTransaction() {
     const amount = Number(document.getElementById('txAmount').value);
     if (!amount || amount <= 0) return showToast('مبلغ معتبر وارد کنید.');
 
+    const mode = STATE.txMode;
+    const finalType = mode === 'partner' ? document.getElementById('txPartnerAction').value : mode;
+    const accountId = document.getElementById('txAccountId').value;
+    const toAccountId = mode === 'transfer' ? document.getElementById('txToAccountId').value : '';
+    if (mode === 'transfer' && accountId === toAccountId) return showToast('حساب مبدأ و مقصد باید متفاوت باشند.');
+
     let userName = STATE.currentUser.name;
     let userRole = STATE.currentUser.roleTitle;
     const sel = document.getElementById('txUserSelect');
     if (STATE.currentUser.accessLevel === 'admin' && sel && sel.value) {
       const parts = sel.value.split('|||');
-      userName = parts[0];
-      userRole = parts[1];
+      userName = parts[0]; userRole = parts[1];
     }
 
     try {
       const res = await apiCall({
         action: 'add_transaction',
         transaction: {
-          type: STATE.txType,
+          type: finalType,
           amount,
           jalaliDate: document.getElementById('txDate').value.trim() || getTodayJalali(),
-          category: document.getElementById('txCategory').value.trim() || 'سایر',
+          category: (mode === 'expense' || mode === 'income') ? (document.getElementById('txCategory').value.trim() || '') : '',
           description: document.getElementById('txDesc').value.trim(),
-          userName,
-          userRole
+          userName, userRole,
+          accountId,
+          toAccountId,
+          channel: mode === 'income' ? document.getElementById('txChannel').value : '',
+          partnerId: mode === 'partner' ? document.getElementById('txPartnerId').value : ''
         }
       }, 'در حال ثبت تراکنش...');
       document.getElementById('txAmount').value = '';
       document.getElementById('txDesc').value = '';
       applyBootstrap(res.data);
-      showToast('✅ تراکنش با موفقیت ثبت شد.');
+      showToast('✅ تراکنش با موفقیت در حساب‌ها ثبت شد.');
     } catch (e) { showToast('❌ ' + e.message); }
   }
 
@@ -1798,32 +2404,181 @@
   async function requestExcelBackup() {
     try {
       await apiCall({ action: 'send_backup' }, 'در حال ساخت فایل اکسل و ارسال به تلگرام...');
-      showToast('✅ فایل اکسل بکاپ به تلگرام شما ارسال شد.');
+      showToast('✅ فایل اکسل بکاپ کامل به تلگرام شما ارسال شد.');
     } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  // ===== گزارش‌های دوره‌ای بر پایه تقویم شمسی =====
+  function setFinancePeriod(period) {
+    STATE.financePeriod = period;
+    STATE.periodOffset = 0;
+    STATE.selectedMonth = '';
+    const sel = document.getElementById('financeMonthFilter');
+    if (sel) sel.value = '';
+    ['1m', '3m', '6m', '12m', 'all'].forEach(p => document.getElementById('per-' + p).classList.toggle('active', p === period));
+    renderFinanceReports();
+  }
+
+  function shiftFinancePeriod(step) {
+    if (STATE.financePeriod === 'all') return;
+    if (STATE.financePeriod === 'month' && STATE.selectedMonth) {
+      const [yStr, mStr] = STATE.selectedMonth.split('/');
+      const total = Number(yStr) * 12 + (Number(mStr) - 1) + step;
+      const ny = Math.floor(total / 12);
+      const nm = ((total % 12) + 12) % 12 + 1;
+      STATE.selectedMonth = `${ny}/${String(nm).padStart(2, '0')}`;
+    } else {
+      STATE.periodOffset += step;
+    }
+    renderFinanceReports();
+  }
+
+  function jumpToMonth(ym) {
+    STATE.financePeriod = 'month';
+    STATE.selectedMonth = ym;
+    STATE.periodOffset = 0;
+    ['1m', '3m', '6m', '12m', 'all'].forEach(p => document.getElementById('per-' + p).classList.remove('active'));
+    const sel = document.getElementById('financeMonthFilter');
+    if (sel) sel.value = [...sel.options].some(o => o.value === ym) ? ym : '';
+    renderFinanceReports();
+  }
+
+  function onSelectSpecificMonth() {
+    const val = document.getElementById('financeMonthFilter').value;
+    if (!val) return setFinancePeriod('1m');
+    jumpToMonth(val);
+  }
+
+  function setPieMode(m) {
+    STATE.pieMode = m;
+    document.getElementById('pieExpCat').classList.toggle('active', m === 'expense_cat');
+    document.getElementById('pieIncCat').classList.toggle('active', m === 'income_cat');
+    document.getElementById('pieChannel').classList.toggle('active', m === 'channel');
+    document.getElementById('pieExpUser').classList.toggle('active', m === 'expense_user');
+    renderFinanceReports();
+  }
+
+  function getPeriodRange() {
+    const [curY, curM] = getTodayJalaliParts();
+    const off = STATE.periodOffset || 0;
+    if (STATE.financePeriod === 'all') return { title: 'کل تاریخچه', label: 'تمامی تراکنش‌های ثبت‌شده', startDate: null, endDate: null, showNav: false };
+
+    if (STATE.financePeriod === 'month' && STATE.selectedMonth) {
+      const [y, mo] = STATE.selectedMonth.split('/').map(Number);
+      const lastDay = getJalaliMonthDays(y, mo);
+      return {
+        title: `${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
+        label: `۱ ${JALALI_MONTH_NAMES[mo]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
+        startDate: `${y}/${String(mo).padStart(2, '0')}/01`,
+        endDate: `${y}/${String(mo).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`,
+        showNav: true
+      };
+    }
+    if (STATE.financePeriod === '1m') {
+      const total = curY * 12 + (curM - 1) + off;
+      const y = Math.floor(total / 12), mo = ((total % 12) + 12) % 12 + 1;
+      const lastDay = getJalaliMonthDays(y, mo);
+      return {
+        title: `${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
+        label: `۱ ${JALALI_MONTH_NAMES[mo]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[mo]} ${toFaDigits(y)}`,
+        startDate: `${y}/${String(mo).padStart(2, '0')}/01`,
+        endDate: `${y}/${String(mo).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`,
+        showNav: true
+      };
+    }
+    if (STATE.financePeriod === '3m') {
+      const curQ = Math.floor((curM - 1) / 3);
+      const totalQ = curY * 4 + curQ + off;
+      const y = Math.floor(totalQ / 4), q = ((totalQ % 4) + 4) % 4;
+      const sM = q * 3 + 1, eM = sM + 2, lastDay = getJalaliMonthDays(y, eM);
+      return {
+        title: `فصل ${JALALI_SEASON_NAMES[q]} ${toFaDigits(y)}`,
+        label: `۱ ${JALALI_MONTH_NAMES[sM]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[eM]} ${toFaDigits(y)}`,
+        startDate: `${y}/${String(sM).padStart(2, '0')}/01`,
+        endDate: `${y}/${String(eM).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`,
+        showNav: true
+      };
+    }
+    if (STATE.financePeriod === '6m') {
+      const curH = curM <= 6 ? 0 : 1;
+      const totalH = curY * 2 + curH + off;
+      const y = Math.floor(totalH / 2), h = ((totalH % 2) + 2) % 2;
+      const sM = h === 0 ? 1 : 7, eM = h === 0 ? 6 : 12, lastDay = getJalaliMonthDays(y, eM);
+      return {
+        title: `${h === 0 ? 'نیم‌سال اول' : 'نیم‌سال دوم'} ${toFaDigits(y)}`,
+        label: `۱ ${JALALI_MONTH_NAMES[sM]} تا ${toFaDigits(lastDay)} ${JALALI_MONTH_NAMES[eM]} ${toFaDigits(y)}`,
+        startDate: `${y}/${String(sM).padStart(2, '0')}/01`,
+        endDate: `${y}/${String(eM).padStart(2, '0')}/${String(lastDay).padStart(2, '0')}`,
+        showNav: true
+      };
+    }
+    const y = curY + off, lastDay = getJalaliMonthDays(y, 12);
+    return {
+      title: `سال ${toFaDigits(y)}`,
+      label: `۱ فروردین تا ${toFaDigits(lastDay)} اسفند ${toFaDigits(y)}`,
+      startDate: `${y}/01/01`, endDate: `${y}/12/${String(lastDay).padStart(2, '0')}`, showNav: true
+    };
   }
 
   function populateMonthFilter() {
     const sel = document.getElementById('financeMonthFilter');
     const [curY, curM] = getTodayJalaliParts();
-    const curMonthKey = `${curY}/${String(curM).padStart(2, '0')}`;
-    const months = [...new Set([
-      curMonthKey,
-      ...STATE.transactions.map(t => normalizeJalaliMonth(t.jalaliMonth, t.jalaliDate)).filter(Boolean)
-    ])].sort().reverse();
+    const curKey = `${curY}/${String(curM).padStart(2, '0')}`;
+    const months = [...new Set([curKey, ...STATE.transactions.map(t => t.jalaliMonth).filter(Boolean)])].sort().reverse();
     sel.innerHTML = `<option value="">— انتخاب ماه —</option>` + months.map(m => `<option value="${m}">${formatJalaliMonthLabel(m)}</option>`).join('');
     if (STATE.selectedMonth) sel.value = STATE.selectedMonth;
   }
 
-  function renderFinance() {
-    const { list: filtered, title, label, showNav } = getFilteredTransactionsByPeriod();
-    document.getElementById('financePeriodTitle').textContent = title;
-    document.getElementById('financePeriodLabel').textContent = label;
-    document.getElementById('periodNavBar').style.display = showNav ? 'flex' : 'none';
+  function renderBreakdown(containerId, badgeId, txList, totalAmount, barClass, keyFn, unitLabel = 'دسته') {
+    const el = document.getElementById(containerId);
+    const badge = document.getElementById(badgeId);
+    const map = {};
+    txList.forEach(t => {
+      const k = (keyFn(t) || 'سایر').trim();
+      if (!map[k]) map[k] = { amount: 0, count: 0 };
+      map[k].amount += t.amount; map[k].count += 1;
+    });
+    const sorted = Object.entries(map).sort((a, b) => b[1].amount - a[1].amount);
+    badge.textContent = toFaDigits(sorted.length) + ' ' + unitLabel;
+    if (!sorted.length) {
+      el.innerHTML = '<div style="font-size:12px; color:var(--muted); text-align:center; padding:6px;">در این بازه موردی ثبت نشده است.</div>';
+      return;
+    }
+    el.innerHTML = sorted.map(([k, info]) => {
+      const pct = totalAmount > 0 ? Math.round((info.amount / totalAmount) * 100) : 0;
+      return `
+        <div class="cat-row">
+          <div class="cat-row-top">
+            <span><strong>${k}</strong> <small style="color:var(--muted);">(${toFaDigits(info.count)} مورد • ${toFaDigits(pct)}٪)</small></span>
+            <strong>${fmtFa(info.amount)} ریال</strong>
+          </div>
+          <div class="cat-bar-bg"><div class="cat-bar-fill ${barClass}" style="width:${Math.max(pct, 2)}%;"></div></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderFinanceReports() {
+    const range = getPeriodRange();
+    let filtered = STATE.transactions;
+    if (range.startDate && range.endDate) {
+      filtered = STATE.transactions.filter(t => {
+        const d = normalizeJalaliDate(t.jalaliDate, t.id);
+        if (d) return d >= range.startDate && d <= range.endDate;
+        if (t.jalaliMonth) return t.jalaliMonth >= range.startDate.slice(0, 7) && t.jalaliMonth <= range.endDate.slice(0, 7);
+        return false;
+      });
+    }
+    filtered = [...filtered].sort((a, b) => (normalizeJalaliDate(b.jalaliDate, b.id) || '').localeCompare(normalizeJalaliDate(a.jalaliDate, a.id) || ''));
+
+    document.getElementById('financePeriodTitle').textContent = range.title;
+    document.getElementById('financePeriodLabel').textContent = range.label;
+    document.getElementById('periodNavBar').style.display = range.showNav ? 'flex' : 'none';
     document.getElementById('txCountBadge').textContent = toFaDigits(filtered.length) + ' مورد';
 
+    // فقط فروش (income) و هزینه شرکتی (expense) در سود و زیان لحاظ می‌شوند
     const incomeList = filtered.filter(t => t.type === 'income');
     const expenseList = filtered.filter(t => t.type === 'expense');
-
     const income = incomeList.reduce((s, t) => s + t.amount, 0);
     const expense = expenseList.reduce((s, t) => s + t.amount, 0);
     const net = income - expense;
@@ -1831,59 +2586,49 @@
     document.getElementById('finIncome').textContent = fmtFa(income);
     document.getElementById('finExpense').textContent = fmtFa(expense);
     const netEl = document.getElementById('finNet');
-    netEl.textContent = (net < 0 ? '-' : '') + fmtFa(Math.abs(net));
+    netEl.textContent = fmtSignedFa(net);
     netEl.className = 'val ' + (net >= 0 ? 'text-success' : 'text-danger');
 
-    renderCategoryBreakdown('incomeCatBreakdown', 'incCatCount', incomeList, income, 'cat-bar-income');
-    renderCategoryBreakdown('expenseCatBreakdown', 'expCatCount', expenseList, expense, 'cat-bar-expense');
+    renderBreakdown('channelBreakdown', 'channelCatCount', incomeList, income, 'cat-bar-channel', t => t.channel || 'سایر', 'کانال');
+    renderBreakdown('incomeCatBreakdown', 'incCatCount', incomeList, income, 'cat-bar-income', t => t.category);
+    renderBreakdown('expenseCatBreakdown', 'expCatCount', expenseList, expense, 'cat-bar-expense', t => t.category);
 
     if (typeof Chart !== 'undefined') {
       const monthMap = {};
       filtered.forEach(t => {
-        const m = toEnDigits(t.jalaliMonth) || 'نامشخص';
+        if (t.type !== 'income' && t.type !== 'expense') return;
+        const m = t.jalaliMonth || 'نامشخص';
         if (!monthMap[m]) monthMap[m] = { income: 0, expense: 0 };
-        if (t.type === 'income') monthMap[m].income += t.amount;
-        else monthMap[m].expense += t.amount;
+        if (t.type === 'income') monthMap[m].income += t.amount; else monthMap[m].expense += t.amount;
       });
       const labels = Object.keys(monthMap).sort();
-      const incData = labels.map(m => monthMap[m].income);
-      const expData = labels.map(m => monthMap[m].expense);
-
       if (barChartInst) barChartInst.destroy();
       barChartInst = new Chart(document.getElementById('monthlyBarChart'), {
         type: 'bar',
         data: {
           labels: labels.map(formatJalaliMonthLabel),
           datasets: [
-            { label: 'درآمد (ریال)', data: incData, backgroundColor: '#1b7f4c', borderRadius: 5 },
-            { label: 'هزینه (ریال)', data: expData, backgroundColor: '#c62828', borderRadius: 5 }
+            { label: 'درآمد فروش (ریال)', data: labels.map(m => monthMap[m].income), backgroundColor: '#1b7f4c', borderRadius: 5 },
+            { label: 'هزینه شرکتی (ریال)', data: labels.map(m => monthMap[m].expense), backgroundColor: '#c62828', borderRadius: 5 }
           ]
         },
-        options: {
-          responsive: true,
-          plugins: { legend: { position: 'bottom' } },
-          scales: { y: { beginAtZero: true } }
-        }
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
       });
 
-      const pieSource = STATE.pieMode === 'income_cat' ? incomeList : expenseList;
+      const pieSource = (STATE.pieMode === 'income_cat' || STATE.pieMode === 'channel') ? incomeList : expenseList;
       const pieMap = {};
       pieSource.forEach(t => {
         const key = STATE.pieMode === 'expense_user'
           ? `${t.userName || 'نامشخص'} (${t.userRole || '—'})`
-          : (t.category || 'سایر');
+          : (STATE.pieMode === 'channel' ? (t.channel || 'سایر') : (t.category || 'سایر'));
         pieMap[key] = (pieMap[key] || 0) + t.amount;
       });
-
       if (pieChartInst) pieChartInst.destroy();
       pieChartInst = new Chart(document.getElementById('expensePieChart'), {
         type: 'doughnut',
         data: {
           labels: Object.keys(pieMap),
-          datasets: [{
-            data: Object.values(pieMap),
-            backgroundColor: ['#16382a', '#13384d', '#c77d00', '#c62828', '#2e7d32', '#6a1b9a', '#00838f', '#5d4037']
-          }]
+          datasets: [{ data: Object.values(pieMap), backgroundColor: ['#16382a', '#13384d', '#c77d00', '#c62828', '#2e7d32', '#6a1b9a', '#00838f', '#5d4037'] }]
         },
         options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
       });
@@ -1892,72 +2637,74 @@
     const isAdmin = STATE.currentUser && STATE.currentUser.accessLevel === 'admin';
     const listEl = document.getElementById('transactionsList');
     if (!filtered.length) {
-      if (STATE.transactions.length > 0 && STATE.financePeriod !== 'all') {
-        const availMonths = [...new Set(STATE.transactions.map(t => t.jalaliMonth).filter(Boolean))].sort().reverse();
-        const buttonsHtml = availMonths.slice(0, 4).map(m =>
-          `<button class="btn btn-outline btn-sm" style="margin:3px;" onclick="jumpToMonth('${m}')">${formatJalaliMonthLabel(m)}</button>`
-        ).join('');
-        listEl.innerHTML = `
-          <div style="text-align:center; color:var(--muted); padding:10px;">
-            <div>در این بازه تراکنشی ثبت نشده است.</div>
-            ${availMonths.length
-              ? `<div style="margin-top:8px; font-size:12px; color:var(--text);">تراکنش‌های شما در این ماه‌ها ثبت شده‌اند (برای مشاهده بزنید):</div><div style="margin-top:6px;">${buttonsHtml}</div>`
-              : `<div style="margin-top:6px; font-size:11px;">تاریخ خام ثبت‌شده در شیت: <span dir="ltr">${String(STATE.transactions[0]._rawDate || 'خالی')}</span></div>`
-            }
-          </div>`;
-      } else {
-        listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:10px;">در این بازه تراکنشی ثبت نشده است.</div>';
-      }
+      const avail = [...new Set(STATE.transactions.map(t => t.jalaliMonth).filter(Boolean))].sort().reverse();
+      listEl.innerHTML = avail.length && STATE.financePeriod !== 'all'
+        ? `<div style="text-align:center; color:var(--muted); padding:10px;">تراکنشی در این بازه نیست.<div style="margin-top:6px;">${avail.slice(0,4).map(m=>`<button class="btn btn-outline btn-sm" style="margin:2px;" onclick="jumpToMonth('${m}')">${formatJalaliMonthLabel(m)}</button>`).join('')}</div></div>`
+        : '<div style="text-align:center; color:var(--muted); padding:10px;">در این بازه تراکنشی ثبت نشده است.</div>';
       return;
     }
-    listEl.innerHTML = filtered.slice(0, 80).map(t => `
-      <div class="item-row">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong>${t.type === 'income' ? '➕' : '➖'} ${t.category}</strong>
-          <strong class="${t.type === 'income' ? 'text-success' : 'text-danger'}">${fmtFa(t.amount)} ریال</strong>
+
+    const typeMeta = {
+      income: { icon: '➕', cls: 'text-success', label: 'دریافت فروش' },
+      expense: { icon: '➖', cls: 'text-danger', label: 'هزینه شرکتی' },
+      transfer: { icon: '🔄', cls: 'text-info', label: 'انتقال داخلی' },
+      partner_draw: { icon: '👤', cls: 'text-warning', label: 'برداشت شخصی' },
+      partner_inject: { icon: '💼', cls: 'text-info', label: 'آورده شریک' }
+    };
+
+    listEl.innerHTML = filtered.slice(0, 80).map(t => {
+      const tm = typeMeta[t.type] || typeMeta.expense;
+      const accInfo = t.type === 'transfer'
+        ? `${getAccountName(t.accountId)} ← ${getAccountName(t.toAccountId)}`
+        : getAccountName(t.accountId);
+      const pLabel = t.partnerId === 'p1' ? STATE.settings.partner1_name : (t.partnerId === 'p2' ? STATE.settings.partner2_name : '');
+      return `
+        <div class="item-row">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <strong>${tm.icon} ${t.category || tm.label} ${pLabel ? `<small>(${pLabel})</small>` : ''}</strong>
+            <strong class="${tm.cls}">${fmtFa(t.amount)} ریال</strong>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.7;">
+            💳 ${accInfo} ${t.channel ? `• 📡 ${t.channel}` : ''}<br/>
+            ${t.description ? t.description + ' • ' : ''}${toFaDigits(t.jalaliDate)} • ${t.userName} (${t.userRole})
+            ${isAdmin ? `<button class="btn btn-danger btn-sm" style="float:left; padding:2px 7px; font-size:10.5px;" onclick="deleteTx('${t.id}')">حذف</button>` : ''}
+          </div>
         </div>
-        <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">
-          ${t.description ? t.description + ' • ' : ''}${toFaDigits(t.jalaliDate)}
-          <br/>ثبت‌کننده: <strong>${t.userName}</strong> (${t.userRole})
-          ${isAdmin ? `<button class="btn btn-danger btn-sm" style="float:left; padding:2px 7px; font-size:11px;" onclick="deleteTx('${t.id}')">حذف</button>` : ''}
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
-  // ================= بخش ۴: موجودی اقلام =================
+  // ================= بخش ۴: موجودی انبار =================
   function renderInventory() {
     const canEdit = STATE.currentUser && STATE.currentUser.accessLevel !== 'staff';
     const el = document.getElementById('inventoryList');
-    if (!STATE.products.length) {
-      el.innerHTML = '<div style="text-align:center; color:var(--muted);">کالایی وجود ندارد.</div>';
-    } else {
-      el.innerHTML = STATE.products.map(p => {
-        const low = p.stock <= p.minStock;
-        return `
-          <div class="item-row">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>${p.name} <small style="color:var(--muted);">(${p.code})</small></strong>
-              <span class="badge ${low ? 'badge-err' : 'badge-ok'}">موجودی: ${toFaDigits(p.stock)} ${p.unit}</span>
-            </div>
-            <div style="font-size:12px; color:var(--muted); margin:4px 0;">
-              قیمت واحد: ${fmtFa(p.unitPrice)} ریال | تخفیف پیش‌فرض: ${toFaDigits(p.defaultDiscount)}٪
-            </div>
-            ${canEdit ? `
-              <div style="display:flex; gap:6px; margin-top:6px;">
-                <button class="btn btn-success btn-sm" onclick="openStockModal('${p.code}','${p.name.replace(/'/g,'')}',1)">+ ورود کالا</button>
-                <button class="btn btn-outline btn-sm" onclick="openStockModal('${p.code}','${p.name.replace(/'/g,'')}',-1)">- خروج دستی</button>
-                <button class="btn btn-outline btn-sm" onclick="fillProductEdit('${p.code}')">ویرایش</button>
+    el.innerHTML = !STATE.products.length
+      ? '<div style="text-align:center; color:var(--muted);">کالایی وجود ندارد.</div>'
+      : STATE.products.map(p => {
+          const low = p.stock <= p.minStock;
+          return `
+            <div class="item-row">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>${p.name} <small style="color:var(--muted);">(${p.code})</small></strong>
+                <span class="badge ${low ? 'badge-err' : 'badge-ok'}">موجودی: ${toFaDigits(p.stock)} ${p.unit}</span>
               </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-    }
+              <div style="font-size:12px; color:var(--muted); margin:4px 0;">
+                قیمت واحد: ${fmtFa(p.unitPrice)} ریال | تخفیف پیش‌فرض: ${toFaDigits(p.defaultDiscount)}٪
+              </div>
+              ${canEdit ? `
+                <div style="display:flex; gap:6px; margin-top:6px;">
+                  <button class="btn btn-success btn-sm" onclick="openStockModal('${p.code}','${p.name.replace(/'/g,'')}',1)">+ ورود کالا</button>
+                  <button class="btn btn-outline btn-sm" onclick="openStockModal('${p.code}','${p.name.replace(/'/g,'')}',-1)">- خروج دستی</button>
+                  <button class="btn btn-outline btn-sm" onclick="fillProductEdit('${p.code}')">ویرایش</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
 
     const logEl = document.getElementById('stockLogsList');
     logEl.innerHTML = STATE.stockLogs.length
-      ? STATE.stockLogs.slice(0, 25).map(l => `
+      ? STATE.stockLogs.slice(0, 30).map(l => `
           <div style="padding:7px 0; border-bottom:1px solid var(--border); font-size:12px;">
             <strong class="${l.change > 0 ? 'text-success' : 'text-danger'}">${l.change > 0 ? '+' : ''}${toFaDigits(l.change)}</strong>
             <span>${l.productName}</span>
@@ -2009,7 +2756,7 @@
       <h3 style="margin:0 0 10px; color:var(--primary);">${sign > 0 ? 'ورود کالا به انبار' : 'خروج دستی کالا'}</h3>
       <div style="font-size:12.5px; margin-bottom:10px;">محصول: <strong>${name}</strong></div>
       <div class="field"><label>تعداد</label><input id="adjQty" type="number" min="1" value="1" /></div>
-      <div class="field"><label>علت (تولید جدید، مرجوعی، هدیه، ...)</label><input id="adjReason" type="text" value="${sign > 0 ? 'تولید جدید' : 'خروج دستی'}" /></div>
+      <div class="field"><label>علت</label><input id="adjReason" type="text" value="${sign > 0 ? 'تولید جدید' : 'خروج دستی'}" /></div>
       <div class="grid-2">
         <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
         <button class="btn btn-primary" onclick="confirmStockAdjust('${code}', ${sign})">ثبت تغییر</button>
@@ -2023,13 +2770,7 @@
     const reason = document.getElementById('adjReason').value.trim();
     closeModal();
     try {
-      const res = await apiCall({
-        action: 'adjust_stock',
-        code,
-        delta: sign * qty,
-        reason,
-        jalaliDate: getTodayJalali()
-      }, 'در حال به‌روزرسانی انبار...');
+      const res = await apiCall({ action: 'adjust_stock', code, delta: sign * qty, reason, jalaliDate: getTodayJalali() }, 'در حال به‌روزرسانی انبار...');
       applyBootstrap(res.data);
       showToast('✅ موجودی به‌روزرسانی شد.');
     } catch (e) { showToast('❌ ' + e.message); }
@@ -2037,9 +2778,8 @@
 
   // ================= بخش ۵: مدیریت کاربران =================
   function renderUsers() {
-    const el = document.getElementById('usersList');
-    const levelLabel = { admin: 'مدیر', operator: 'اپراتور', staff: 'کارمند' };
-    el.innerHTML = STATE.users.map(u => `
+    const levelLabel = { admin: 'مدیر / شریک', operator: 'اپراتور', staff: 'کارمند' };
+    document.getElementById('usersList').innerHTML = STATE.users.map(u => `
       <div class="item-row" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <strong>${u.name}</strong> <span class="badge badge-ok">${u.roleTitle}</span>
@@ -2058,11 +2798,7 @@
     try {
       const res = await apiCall({
         action: 'save_user',
-        targetUser: {
-          telegramId, name, roleTitle,
-          accessLevel: document.getElementById('uAccessLevel').value,
-          active: true
-        }
+        targetUser: { telegramId, name, roleTitle, accessLevel: document.getElementById('uAccessLevel').value, active: true }
       }, 'در حال ذخیره کاربر...');
       document.getElementById('uTgId').value = '';
       document.getElementById('uName').value = '';
