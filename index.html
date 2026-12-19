@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Ronaki Management Panel v3.1 (Edit/Delete Invoices) -->
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -378,7 +379,7 @@
 <body>
 
 <div class="topbar">
-  <div><h1>پنل مدیریتی روناکی <small style="font-size:10.5px; opacity:0.75; font-weight:400;">v3.0</small></h1></div>
+  <div><h1>پنل مدیریتی روناکی <small style="font-size:10.5px; opacity:0.75; font-weight:400;">v3.1</small></h1></div>
   <div id="userBadge" class="user-badge">در حال اتصال...</div>
 </div>
 
@@ -399,6 +400,15 @@
 
   <!-- ==================== تب ۱: صدور فاکتور فروش ==================== -->
   <div id="tab-invoice" class="tab-pane active">
+    <div id="editInvoiceBanner" style="display:none; background:#fff4e0; border:1.5px solid var(--warning); border-radius:11px; padding:10px 12px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong style="color:var(--warning); font-size:13px;" id="editInvoiceBannerText">✏️ در حال ویرایش فاکتور</strong>
+        <button class="btn btn-outline btn-sm" type="button" onclick="cancelEditInvoice()">انصراف از ویرایش</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">
+        مشخصات یا اقلام فاکتور را اصلاح کنید و دکمه «ذخیره اصلاحات فاکتور» را بزنید. اختلاف موجودی انبار و تراکنش مالی خودکار تنظیم می‌شود.
+      </div>
+    </div>
     <div class="card">
       <div class="card-title">
         <span>مشخصات فاکتور فروش</span>
@@ -434,8 +444,21 @@
           </select>
         </div>
       </div>
-      <div class="grid-2" id="invCashAccountRow">
+      <div class="grid-2" id="invEditStatusRow" style="display:none;">
         <div class="field">
+          <label>وضعیت تسویه (حالت ویرایش)</label>
+          <select id="invEditPaymentStatus" onchange="toggleInvoiceAccountFields()">
+            <option value="تسویه‌نشده">تسویه‌نشده (باز)</option>
+            <option value="پرداخت‌شده">پرداخت‌شده (تسویه‌شده)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>تاریخ پرداخت (در صورت تسویه)</label>
+          <input id="invEditPaidDate" type="text" dir="ltr" placeholder="1405/09/28" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field" id="invCashAccountWrap">
           <label>پول به کدام حساب/صندوق واریز شد؟</label>
           <select id="invAccountId"></select>
         </div>
@@ -446,7 +469,11 @@
       </div>
       <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-top:2px; cursor:pointer;">
         <input id="invDeductStock" type="checkbox" checked style="width:auto;" />
-        کسر خودکار اقلام این فاکتور از موجودی انبار اصلی
+        <span id="invDeductStockLabel">کسر خودکار اقلام این فاکتور از موجودی انبار اصلی</span>
+      </label>
+      <label id="invResendPngWrap" style="display:none; align-items:center; gap:8px; font-size:12.5px; margin-top:6px; cursor:pointer;">
+        <input id="invResendPng" type="checkbox" checked style="width:auto;" />
+        ارسال تصویر اصلاح‌شده فاکتور به تلگرام
       </label>
       <div style="font-size:11.5px; color:var(--muted); margin-top:6px; background:#f5f8f6; padding:7px 9px; border-radius:7px;">
         💡 برای ارسال <strong>کالای امانی به همکار</strong> بدون ثبت فروش، از تب <strong>🤝 امانی ← حواله ارسال امانی</strong> استفاده کنید.
@@ -486,7 +513,7 @@
       <textarea id="invNotes" rows="2">پرداخت به شماره شبا IR290600541370018131497001 به نام امیر میرزایی یا شماره حساب ۴۳۵۲۴۳۱۰۰ بنام شرکت سازه هوشمند روناکی بانک رفاه</textarea>
       <div class="grid-2" style="margin-top:10px;">
         <button class="btn btn-outline" type="button" onclick="previewInvoiceImage()">👁 پیش‌نمایش فاکتور</button>
-        <button class="btn btn-primary" type="button" onclick="issueInvoice()">✅ صدور و ارسال فاکتور</button>
+        <button id="issueInvoiceBtn" class="btn btn-primary" type="button" onclick="issueInvoice()">✅ صدور و ارسال فاکتور</button>
       </div>
     </div>
   </div>
@@ -496,7 +523,7 @@
     <div class="toggle-group">
       <button id="csub-btn-warehouses" class="active" onclick="switchConsSub('warehouses')">🏪 انبار امانی همکاران</button>
       <button id="csub-btn-dispatch" onclick="switchConsSub('dispatch')">➕ حواله ارسال امانی</button>
-      <button id="csub-btn-legacy" onclick="switchConsSub('legacy')">🧾 فاکتورهای نسیه</button>
+      <button id="csub-btn-legacy" onclick="switchConsSub('legacy')">🧾 فاکتورها (اصلاح / حذف)</button>
     </div>
 
     <!-- زیرتب ۱ امانی: انبار مجازی به ازای هر همکار -->
@@ -1006,6 +1033,7 @@
     stockLogs: [],
     users: [],
     cart: [],
+    editingInvoiceSerial: null,
     dispatchCart: [],
     invoiceFilter: 'unpaid',
     txMode: 'expense',
@@ -1304,8 +1332,10 @@
     }
 
     const today = getTodayJalali();
-    document.getElementById('invSerial').value = STATE.nextSerial;
-    document.getElementById('serialBadge').textContent = 'سریال: ' + toFaDigits(STATE.nextSerial);
+    if (!STATE.editingInvoiceSerial) {
+      document.getElementById('invSerial').value = STATE.nextSerial;
+      document.getElementById('serialBadge').textContent = 'سریال: ' + toFaDigits(STATE.nextSerial);
+    }
     if (!document.getElementById('invDate').value) document.getElementById('invDate').value = today;
     if (!document.getElementById('txDate').value) document.getElementById('txDate').value = today;
     if (!document.getElementById('dispDate').value) document.getElementById('dispDate').value = today;
@@ -1652,7 +1682,10 @@
   // ================= بخش ۱: فاکتور فروش =================
   function toggleInvoiceAccountFields() {
     const isCash = document.getElementById('invPaymentType').value === 'نقدی';
-    document.getElementById('invCashAccountRow').style.display = isCash ? 'grid' : 'none';
+    const isEditing = !!STATE.editingInvoiceSerial;
+    document.getElementById('invEditStatusRow').style.display = (isEditing && !isCash) ? 'grid' : 'none';
+    const isPaid = isCash || (isEditing && document.getElementById('invEditPaymentStatus').value === 'پرداخت‌شده');
+    document.getElementById('invCashAccountWrap').style.display = isPaid ? 'block' : 'none';
   }
 
   function renderProductPicker() {
@@ -1788,33 +1821,150 @@
     finally { hideLoading(); }
   }
 
+  function startEditInvoice(serial) {
+    const inv = STATE.invoices.find(x => x.serial === serial);
+    if (!inv) return showToast('فاکتور پیدا نشد.');
+
+    STATE.editingInvoiceSerial = inv.serial;
+    document.getElementById('editInvoiceBanner').style.display = 'block';
+    document.getElementById('editInvoiceBannerText').textContent = '✏️ در حال ویرایش فاکتور شماره ' + toFaDigits(inv.serial);
+    document.getElementById('invSerial').value = inv.serial;
+    document.getElementById('invSerial').readOnly = true;
+    document.getElementById('serialBadge').textContent = 'ویرایش: ' + toFaDigits(inv.serial);
+
+    document.getElementById('invDate').value = inv.jalaliDate || getTodayJalali();
+    document.getElementById('invPaymentType').value = inv.paymentType === 'امانی' ? 'امانی' : 'نقدی';
+    document.getElementById('invEditPaymentStatus').value = inv.paymentStatus === 'پرداخت‌شده' ? 'پرداخت‌شده' : 'تسویه‌نشده';
+    document.getElementById('invEditPaidDate').value = inv.paidDate || '';
+    document.getElementById('invOrderType').value = inv.orderType || 'همکاری عمده';
+    document.getElementById('buyerName').value = inv.buyerName || '';
+    document.getElementById('buyerPhone').value = inv.buyerPhone || '';
+
+    // یافتن حساب و کانال از تراکنش متصل (در صورت وجود)
+    const linkedTx = STATE.transactions.find(t => t.refSerial && toEnDigits(t.refSerial).replace(/\D/g, '').padStart(8, '0') === inv.serial);
+    if (linkedTx) {
+      if (linkedTx.accountId && STATE.accounts.some(a => a.id === linkedTx.accountId)) {
+        document.getElementById('invAccountId').value = linkedTx.accountId;
+      }
+      if (linkedTx.channel) {
+        const chSel = document.getElementById('invChannel');
+        if ([...chSel.options].some(o => o.value === linkedTx.channel)) chSel.value = linkedTx.channel;
+      }
+    }
+
+    // بارگذاری اقلام فاکتور داخل سبد
+    STATE.cart = (inv.items || []).map(it => ({
+      code: it.code || '',
+      name: it.name || '',
+      unit: it.unit || 'عدد',
+      qty: Number(it.qty) || 1,
+      unitPrice: Number(it.unitPrice) || 0,
+      discount: Number(it.discount) || 0,
+      tax: Number(it.tax) || 0
+    }));
+
+    document.getElementById('invDeductStock').checked = true;
+    document.getElementById('invDeductStockLabel').textContent = 'اصلاح خودکار اختلاف موجودی انبار اصلی';
+    document.getElementById('invResendPngWrap').style.display = 'flex';
+    document.getElementById('invResendPng').checked = true;
+    document.getElementById('issueInvoiceBtn').textContent = '💾 ذخیره اصلاحات فاکتور';
+
+    toggleInvoiceAccountFields();
+    renderCart();
+    switchTab('invoice');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function cancelEditInvoice(stayInInvoiceTab = false) {
+    STATE.editingInvoiceSerial = null;
+    STATE.cart = [];
+    document.getElementById('editInvoiceBanner').style.display = 'none';
+    document.getElementById('invSerial').readOnly = false;
+    document.getElementById('invSerial').value = STATE.nextSerial;
+    document.getElementById('serialBadge').textContent = 'سریال: ' + toFaDigits(STATE.nextSerial);
+    document.getElementById('invDate').value = getTodayJalali();
+    document.getElementById('invPaymentType').value = 'نقدی';
+    document.getElementById('buyerName').value = '';
+    document.getElementById('buyerPhone').value = '';
+    document.getElementById('buyerProvince').value = '';
+    document.getElementById('buyerCity').value = '';
+    document.getElementById('buyerPostal').value = '';
+    document.getElementById('buyerAddress').value = '';
+    document.getElementById('invDeductStockLabel').textContent = 'کسر خودکار اقلام این فاکتور از موجودی انبار اصلی';
+    document.getElementById('invResendPngWrap').style.display = 'none';
+    document.getElementById('issueInvoiceBtn').textContent = '✅ صدور و ارسال فاکتور';
+    toggleInvoiceAccountFields();
+    renderCart();
+    if (!stayInInvoiceTab) {
+      switchTab('consignments');
+      switchConsSub('legacy');
+    }
+  }
+
   async function issueInvoice() {
     if (!STATE.cart.length) return showToast('ابتدا حداقل یک کالا اضافه کنید.');
-    showLoading('در حال تولید تصویر فاکتور و ارسال به تلگرام...');
+    const isEditing = !!STATE.editingInvoiceSerial;
+    const sendPng = !isEditing || document.getElementById('invResendPng').checked;
+
+    showLoading(isEditing ? 'در حال ذخیره اصلاحات فاکتور...' : 'در حال تولید تصویر فاکتور و ارسال به تلگرام...');
     try {
       const meta = populateInvoicePaper();
-      const canvas = await renderInvoiceToCanvas();
-      const pngBase64 = canvas.toDataURL('image/png').split(',').pop().replace(/\s/g, '');
-      const res = await apiCall({
-        action: 'issue_invoice',
-        deductStock: document.getElementById('invDeductStock').checked,
-        pngBase64,
-        invoice: {
-          serial: meta.serial,
-          jalaliDate: meta.jDate,
-          buyerName: document.getElementById('buyerName').value.trim(),
-          buyerPhone: document.getElementById('buyerPhone').value.trim(),
-          orderType: document.getElementById('invOrderType').value.trim(),
-          paymentType: meta.payType,
-          accountId: document.getElementById('invAccountId').value,
-          channel: document.getElementById('invChannel').value,
-          grandTotal: meta.calc.grandTotal,
-          items: meta.calc.rows
-        }
-      }, 'در حال ارسال فاکتور و ثبت در حساب‌ها...');
-      STATE.cart = [];
-      applyBootstrap(res.data);
-      showToast('✅ فاکتور شماره ' + toFaDigits(res.serial) + ' ارسال و در سیستم ثبت شد.');
+      let pngBase64 = '';
+      if (sendPng) {
+        const canvas = await renderInvoiceToCanvas();
+        pngBase64 = canvas.toDataURL('image/png').split(',').pop().replace(/\s/g, '');
+      }
+
+      if (isEditing) {
+        const originalSerial = STATE.editingInvoiceSerial;
+        const payStatus = meta.payType === 'نقدی'
+          ? 'پرداخت‌شده'
+          : document.getElementById('invEditPaymentStatus').value;
+        const res = await apiCall({
+          action: 'update_invoice',
+          originalSerial,
+          adjustStock: document.getElementById('invDeductStock').checked,
+          pngBase64,
+          invoice: {
+            serial: originalSerial,
+            jalaliDate: meta.jDate,
+            buyerName: document.getElementById('buyerName').value.trim(),
+            buyerPhone: document.getElementById('buyerPhone').value.trim(),
+            orderType: document.getElementById('invOrderType').value.trim(),
+            paymentType: meta.payType,
+            paymentStatus: payStatus,
+            paidDate: document.getElementById('invEditPaidDate').value.trim(),
+            accountId: document.getElementById('invAccountId').value,
+            channel: document.getElementById('invChannel').value,
+            grandTotal: meta.calc.grandTotal,
+            items: meta.calc.rows
+          }
+        }, 'در حال ذخیره اصلاحات فاکتور و همگام‌سازی انبار و حساب‌ها...');
+        cancelEditInvoice(false);
+        applyBootstrap(res.data);
+        showToast('✅ فاکتور شماره ' + toFaDigits(res.serial) + ' اصلاح و در سیستم ذخیره شد.');
+      } else {
+        const res = await apiCall({
+          action: 'issue_invoice',
+          deductStock: document.getElementById('invDeductStock').checked,
+          pngBase64,
+          invoice: {
+            serial: meta.serial,
+            jalaliDate: meta.jDate,
+            buyerName: document.getElementById('buyerName').value.trim(),
+            buyerPhone: document.getElementById('buyerPhone').value.trim(),
+            orderType: document.getElementById('invOrderType').value.trim(),
+            paymentType: meta.payType,
+            accountId: document.getElementById('invAccountId').value,
+            channel: document.getElementById('invChannel').value,
+            grandTotal: meta.calc.grandTotal,
+            items: meta.calc.rows
+          }
+        }, 'در حال ارسال فاکتور و ثبت در حساب‌ها...');
+        STATE.cart = [];
+        applyBootstrap(res.data);
+        showToast('✅ فاکتور شماره ' + toFaDigits(res.serial) + ' ارسال و در سیستم ثبت شد.');
+      }
     } catch (err) { showToast('❌ ' + err.message); }
     finally { hideLoading(); }
   }
@@ -2013,12 +2163,15 @@
                 ارسالی: ${toFaDigits(it.sentQty)} • فروش‌رفته: ${toFaDigits(it.soldQty)} • مرجوعی: ${toFaDigits(it.returnedQty)} • پورسانت: ${toFaDigits(it.commissionPercent)}٪
                 ${it.isStagnant ? `<span class="text-danger"> • راکد (${toFaDigits(it.daysIdle)} روز)</span>` : ''}
               </div>
-              ${it.currentQty > 0 ? `
-                <div style="display:flex; gap:6px; margin-top:5px;">
+              <div style="display:flex; gap:6px; margin-top:5px; flex-wrap:wrap;">
+                ${it.currentQty > 0 ? `
                   <button class="btn btn-success btn-sm" onclick="openConsSaleModal('${it.id}')">✅ ثبت فروش قطعی</button>
                   <button class="btn btn-outline btn-sm" onclick="openConsReturnModal('${it.id}')">↩️ مرجوعی</button>
-                </div>
-              ` : ''}
+                ` : ''}
+                ${STATE.currentUser && STATE.currentUser.accessLevel === 'admin' ? `
+                  <button class="btn btn-danger btn-sm" onclick="openDeleteConsStockModal('${it.id}')">🗑 حذف</button>
+                ` : ''}
+              </div>
             </div>
           `).join('')}
 
@@ -2137,7 +2290,7 @@
       <div class="field"><label>توضیحات</label><input id="cpNote" type="text" placeholder="شماره پیگیری یا توضیحات..." /></div>
       <div class="grid-2">
         <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
-        <button class="btn btn-success" onclick="confirmConsPayment('${partnerName.replace(/'/g,"\\'")}')">ثبت تسویه و درآمد</button>
+        <button class="btn btn-success" onclick="confirmConsPayment(decodeURIComponent('${encodeURIComponent(partnerName)}'))">ثبت تسویه و درآمد</button>
       </div>
     `);
   }
@@ -2185,7 +2338,7 @@
       <textarea id="reconTextArea" rows="10" readonly style="font-size:12px; background:#f8faf9; line-height:1.7;">${textRep}</textarea>
       <div class="grid-2" style="margin-top:10px;">
         <button class="btn btn-outline" type="button" onclick="copyReconText()">📋 کپی متن گزارش</button>
-        <button class="btn btn-primary" type="button" onclick="sendReconImageToTelegram('${p.name.replace(/'/g,"\\'")}')">📤 ارسال عکس به تلگرام</button>
+        <button class="btn btn-primary" type="button" onclick="sendReconImageToTelegram(decodeURIComponent('${encodeURIComponent(p.name)}'))">📤 ارسال عکس به تلگرام</button>
       </div>
     `);
   }
@@ -2262,6 +2415,44 @@
     renderLegacyInvoices();
   }
 
+  function openDeleteConsStockModal(stockId) {
+    const it = STATE.consignmentStock.find(x => x.id === stockId);
+    if (!it) return;
+    openModal(`
+      <h3 style="margin:0 0 8px; color:var(--danger);">🗑 حذف ردیف کالای امانی</h3>
+      <div style="font-size:12.5px; margin-bottom:10px; line-height:1.7;">
+        همکار: <strong>${it.partnerName}</strong><br/>
+        کالا: <strong>${it.productName}</strong> (موجودی فعلی نزد همکار: ${toFaDigits(it.currentQty)} ${it.unit})
+      </div>
+      ${it.currentQty > 0 ? `
+        <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-bottom:12px; cursor:pointer;">
+          <input id="delConsRestore" type="checkbox" checked style="width:auto;" />
+          بازگرداندن ${toFaDigits(it.currentQty)} ${it.unit} باقی‌مانده به انبار اصلی
+        </label>
+      ` : ''}
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+        <button class="btn btn-danger" onclick="confirmDeleteConsStock('${stockId}')">تایید و حذف</button>
+      </div>
+    `);
+  }
+
+  async function confirmDeleteConsStock(stockId) {
+    const restoreEl = document.getElementById('delConsRestore');
+    const restoreStock = restoreEl ? restoreEl.checked : false;
+    closeModal();
+    try {
+      const res = await apiCall({
+        action: 'delete_consignment_stock',
+        stockId,
+        restoreStock,
+        jalaliDate: getTodayJalali()
+      }, 'در حال حذف ردیف امانی...');
+      applyBootstrap(res.data);
+      showToast('✅ ردیف امانی حذف شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
   function renderLegacyInvoices() {
     const unpaid = STATE.invoices.filter(i => i.paymentStatus === 'تسویه‌نشده');
     document.getElementById('unpaidConsignmentSum').textContent = fmtFa(unpaid.reduce((s, i) => s + i.grandTotal, 0)) + ' ریال';
@@ -2271,6 +2462,7 @@
     if (STATE.invoiceFilter === 'unpaid') list = unpaid;
     if (STATE.invoiceFilter === 'paid') list = STATE.invoices.filter(i => i.paymentStatus === 'پرداخت‌شده');
 
+    const isAdmin = STATE.currentUser && STATE.currentUser.accessLevel === 'admin';
     const el = document.getElementById('invoicesListContainer');
     if (!list.length) {
       el.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">فاکتوری برای نمایش وجود ندارد.</div>';
@@ -2278,23 +2470,70 @@
     }
     el.innerHTML = list.map(inv => {
       const isUnpaid = inv.paymentStatus === 'تسویه‌نشده';
+      const itemsText = (inv.items && inv.items.length)
+        ? inv.items.map(it => `${it.name} (${toFaDigits(it.qty)})`).join('، ')
+        : '';
       return `
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
             <strong>فاکتور ${toFaDigits(inv.serial)} — ${inv.buyerName || 'بدون نام'}</strong>
             <span class="badge ${isUnpaid ? 'badge-warn' : 'badge-ok'}">${inv.paymentType} / ${inv.paymentStatus}</span>
           </div>
-          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">
+          <div style="font-size:12px; color:var(--muted); margin-bottom:6px; line-height:1.7;">
             تاریخ صدور: ${toFaDigits(inv.jalaliDate)} | صادرکننده: ${inv.createdByName || '—'}
+            ${itemsText ? `<br/>اقلام: ${itemsText}` : ''}
             ${inv.paidDate ? `<br/>تاریخ پرداخت: <strong>${toFaDigits(inv.paidDate)}</strong> ${inv.paymentNote ? `(${inv.paymentNote})` : ''}` : ''}
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px;">
             <strong style="color:var(--primary); font-size:14px;">${fmtFa(inv.grandTotal)} ریال</strong>
-            ${isUnpaid ? `<button class="btn btn-success btn-sm" onclick="openSettleModal('${inv.serial}','${(inv.buyerName||'').replace(/'/g,'')}',${inv.grandTotal})">💰 ثبت پرداخت</button>` : ''}
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${isUnpaid ? `<button class="btn btn-success btn-sm" onclick="openSettleModal('${inv.serial}','${(inv.buyerName||'').replace(/'/g,'')}',${inv.grandTotal})">💰 ثبت پرداخت</button>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="startEditInvoice('${inv.serial}')">✏️ ویرایش</button>
+              ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="openDeleteInvoiceModal('${inv.serial}')">🗑 حذف</button>` : ''}
+            </div>
           </div>
         </div>
       `;
     }).join('');
+  }
+
+  function openDeleteInvoiceModal(serial) {
+    const inv = STATE.invoices.find(x => x.serial === serial);
+    if (!inv) return;
+    openModal(`
+      <h3 style="margin:0 0 8px; color:var(--danger);">🗑 حذف فاکتور شماره ${toFaDigits(inv.serial)}</h3>
+      <div style="font-size:12.5px; margin-bottom:10px; line-height:1.8;">
+        خریدار: <strong>${inv.buyerName || 'بدون نام'}</strong><br/>
+        تاریخ: ${toFaDigits(inv.jalaliDate)} | مبلغ: <strong>${fmtFa(inv.grandTotal)} ریال</strong><br/>
+        وضعیت: ${inv.paymentType} / ${inv.paymentStatus}
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-bottom:8px; cursor:pointer;">
+        <input id="delInvRestoreStock" type="checkbox" checked style="width:auto;" />
+        بازگرداندن موجودی کالاهای این فاکتور به انبار اصلی
+      </label>
+      <div style="font-size:11.5px; color:var(--muted); background:#fdecec; padding:7px 9px; border-radius:7px; margin-bottom:12px;">
+        ⚠️ تراکنش مالی متصل به این فاکتور نیز (در صورت وجود) به‌طور خودکار از سیستم مالی و تراز حساب‌ها حذف می‌شود.
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+        <button class="btn btn-danger" onclick="confirmDeleteInvoice('${inv.serial}')">تایید و حذف فاکتور</button>
+      </div>
+    `);
+  }
+
+  async function confirmDeleteInvoice(serial) {
+    const restoreStock = document.getElementById('delInvRestoreStock').checked;
+    closeModal();
+    try {
+      const res = await apiCall({
+        action: 'delete_invoice',
+        serial,
+        restoreStock,
+        jalaliDate: getTodayJalali()
+      }, 'در حال حذف فاکتور و اصلاح انبار و حساب‌ها...');
+      applyBootstrap(res.data);
+      showToast('✅ فاکتور شماره ' + toFaDigits(res.serial) + ' حذف شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
   }
 
   function openSettleModal(serial, buyer, amount) {
