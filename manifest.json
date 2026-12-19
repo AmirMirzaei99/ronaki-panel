@@ -1,27 +1,34 @@
 {
+  "id": "/ronaki-panel/",
   "name": "پنل مدیریتی و شراکت روناکی",
   "short_name": "روناکی",
   "description": "سامانه جامع فاکتورساز، حسابداری شراکت، انبار امانی و مدیریت ارسال فروشگاه روناکی",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/ronaki-panel/index.html",
+  "scope": "/ronaki-panel/",
   "display": "standalone",
   "orientation": "portrait",
   "dir": "rtl",
   "lang": "fa",
-  "background_color": "#f3f5f4",
+  "background_color": "#ffffff",
   "theme_color": "#16382a",
   "icons": [
     {
-      "src": "logo.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "logo.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
