@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Ronaki Management Panel v3.1 (Edit/Delete Invoices) -->
+<!-- Ronaki Management Panel v3.4 (Shipping & Fulfillment Queue) -->
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -118,25 +118,98 @@
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
-      padding: 6px 4px;
+      padding: 5px 2px;
       z-index: 60;
     }
     .nav-btn {
       flex: 1;
       background: none;
       border: none;
-      padding: 6px 2px;
+      padding: 5px 1px;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
+      position: relative;
+      white-space: nowrap;
     }
-    .nav-btn .ico { font-size: 17px; }
+    .nav-btn .ico { font-size: 16px; }
     .nav-btn.active { color: var(--primary); }
+    .nav-dot {
+      position: absolute;
+      top: 1px;
+      left: 16%;
+      background: var(--danger);
+      color: #fff;
+      font-size: 9px;
+      min-width: 15px;
+      height: 15px;
+      border-radius: 10px;
+      padding: 0 4px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .chip-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chip-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 20px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .ship-method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+    .ship-method-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+    }
+    .ship-method-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .delay-banner {
+      background: #fdecec;
+      border: 1.5px solid var(--danger);
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .batch-order-row {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px;
+      margin-bottom: 8px;
+      background: #fafcfb;
+    }
 
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .stat-box {
@@ -379,7 +452,7 @@
 <body>
 
 <div class="topbar">
-  <div><h1>پنل مدیریتی روناکی <small style="font-size:10.5px; opacity:0.75; font-weight:400;">v3.1</small></h1></div>
+  <div><h1>پنل مدیریتی روناکی <small style="font-size:10.5px; opacity:0.75; font-weight:400;">v3.4</small></h1></div>
   <div id="userBadge" class="user-badge">در حال اتصال...</div>
 </div>
 
@@ -471,9 +544,9 @@
         <input id="invDeductStock" type="checkbox" checked style="width:auto;" />
         <span id="invDeductStockLabel">کسر خودکار اقلام این فاکتور از موجودی انبار اصلی</span>
       </label>
-      <label id="invResendPngWrap" style="display:none; align-items:center; gap:8px; font-size:12.5px; margin-top:6px; cursor:pointer;">
-        <input id="invResendPng" type="checkbox" checked style="width:auto;" />
-        ارسال تصویر اصلاح‌شده فاکتور به تلگرام
+      <label id="invSendPngWrap" style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-top:6px; cursor:pointer;">
+        <input id="invSendPng" type="checkbox" checked style="width:auto;" />
+        <span id="invSendPngLabel">ارسال تصویر فاکتور به تلگرام / کانال</span>
       </label>
       <div style="font-size:11.5px; color:var(--muted); margin-top:6px; background:#f5f8f6; padding:7px 9px; border-radius:7px;">
         💡 برای ارسال <strong>کالای امانی به همکار</strong> بدون ثبت فروش، از تب <strong>🤝 امانی ← حواله ارسال امانی</strong> استفاده کنید.
@@ -492,6 +565,50 @@
         <div class="field"><label>کد پستی ۱۰ رقمی</label><input id="buyerPostal" type="text" dir="ltr" /></div>
       </div>
       <div class="field"><label>نشانی کامل</label><input id="buyerAddress" type="text" placeholder="خیابان، کوچه، پلاک..." /></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>روش تحویل و هزینه ارسال</span></div>
+      <div class="ship-method-grid">
+        <button type="button" class="ship-method-btn active" id="dm-in_person" onclick="selectDeliveryMethod('in_person')">🤝 تحویل حضوری</button>
+        <button type="button" class="ship-method-btn" id="dm-post_pishtaz" onclick="selectDeliveryMethod('post_pishtaz')">📮 پست پیشتاز</button>
+        <button type="button" class="ship-method-btn" id="dm-post_normal" onclick="selectDeliveryMethod('post_normal')">📬 پست عادی</button>
+        <button type="button" class="ship-method-btn" id="dm-tipax" onclick="selectDeliveryMethod('tipax')">🚚 تیپاکس</button>
+        <button type="button" class="ship-method-btn" id="dm-chapar" onclick="selectDeliveryMethod('chapar')">📦 چاپار</button>
+        <button type="button" class="ship-method-btn" id="dm-dekapost" onclick="selectDeliveryMethod('dekapost')">✉️ دکاپست</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>وضعیت فعلی بسته</label>
+          <select id="invFulfillStatus">
+            <option value="delivered">تحویل‌شده (حضوری همین لحظه)</option>
+            <option value="ready_pickup">آماده تحویل حضوری (مراجعه بعدی)</option>
+            <option value="pending">در انتظار ارسال (صف پست)</option>
+            <option value="shipped">ارسال‌شده</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>نوع پرداخت کرایه</label>
+          <select id="invShipPayType" onchange="onShipPayTypeChange()">
+            <option value="free">رایگان / تحویل حضوری (۰ ریال)</option>
+            <option value="prepaid">پیش‌کرایه (دریافت از مشتری)</option>
+            <option value="cod">پس‌کرایه (پرداخت در مقصد)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field" id="invShipFeeWrap" style="display:none;">
+          <label>هزینه ارسال دریافتی از مشتری (ریال)</label>
+          <input id="invCustShipFee" type="number" min="0" value="0" oninput="renderCart(false)" placeholder="مثلاً 650000" />
+        </div>
+        <div class="field">
+          <label>توضیحات ارسال (اختیاری)</label>
+          <input id="invShipNote" type="text" placeholder="بسته‌بندی ضدضربه، تماس قبل تحویل..." />
+        </div>
+      </div>
+      <div style="font-size:11px; color:var(--muted); background:#f5f8f6; padding:6px 9px; border-radius:7px;">
+        ℹ️ کسر از انبار همان لحظه ثبت سفارش انجام می‌شود، اما بسته‌های پستی در تب <strong>🚚 ارسال</strong> می‌مانند تا بعداً کد رهگیری و هزینه واقعی پست ثبت شود.
+      </div>
     </div>
 
     <div class="card">
@@ -516,6 +633,49 @@
         <button id="issueInvoiceBtn" class="btn btn-primary" type="button" onclick="issueInvoice()">✅ صدور و ارسال فاکتور</button>
       </div>
     </div>
+  </div>
+
+  <!-- ==================== تب ۲: صف ارسال‌ها و کد رهگیری پستی ==================== -->
+  <div id="tab-shipping" class="tab-pane">
+    <div id="shipDelayBanner" class="delay-banner">
+      <span id="shipDelayText">⚠️ بسته تأخیردار در صف ارسال دارید</span>
+      <button class="btn btn-danger btn-sm" type="button" onclick="triggerShippingDelayAlert()">ارسال هشدار تلگرام</button>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div class="stat-box">
+        <div class="lbl">صف ارسال پستی</div>
+        <div id="shipPendingCount" class="val text-warning">۰ بسته</div>
+      </div>
+      <div class="stat-box">
+        <div class="lbl">دریافتی کرایه</div>
+        <div id="shipFeeInSum" class="val text-success" style="font-size:12px;">۰</div>
+      </div>
+      <div class="stat-box">
+        <div class="lbl">پرداختی واقعی پست</div>
+        <div id="shipCostOutSum" class="val text-danger" style="font-size:12px;">۰</div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:10px 12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; margin-bottom:8px;">
+        <span>تراز واقعی بخش ارسال (سود/زیان کرایه):</span>
+        <strong id="shipNetBalance">۰ ریال</strong>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-primary btn-sm" type="button" onclick="openBatchShipModal()">⚡ ثبت کد رهگیری / رسید کلی</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="triggerShippingDelayAlert()">🔔 چک تأخیر ارسال‌ها</button>
+      </div>
+    </div>
+
+    <div id="shippingFilterChips" class="chip-scroll"></div>
+
+    <div id="shippingLabelActions" class="grid-2" style="margin-bottom:10px; display:none;">
+      <button class="btn btn-outline btn-sm" type="button" onclick="copyCurrentShippingLabels()">📋 کپی لیبل آدرس‌ها</button>
+      <button class="btn btn-accent btn-sm" type="button" onclick="sendCurrentShippingLabelsToTg()">📤 ارسال لیست لیبل به تلگرام</button>
+    </div>
+
+    <div id="shippingListContainer"></div>
   </div>
 
   <!-- ==================== تب ۲: مدیریت تخصصی فروش امانی ==================== -->
@@ -779,6 +939,11 @@
           </div>
         </div>
 
+        <div id="finShippingSummaryBox" style="background:#f5f8f6; border:1px solid var(--border); border-radius:9px; padding:8px 10px; margin-bottom:10px; font-size:11.5px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <span>🚚 تراز کرایه ارسال (کل): دریافتی <strong id="finShipIn">۰</strong> | واقعی پست <strong id="finShipOut">۰</strong></span>
+          <strong id="finShipNet">۰ ریال</strong>
+        </div>
+
         <!-- تفکیک فروش بر اساس کانال -->
         <div style="border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;">
           <div class="cat-section-title" style="margin-top:0; color:var(--accent);">
@@ -896,11 +1061,15 @@
   <button class="nav-btn active" data-tab="invoice" onclick="switchTab('invoice')">
     <span class="ico">🧾</span><span>فاکتور</span>
   </button>
+  <button class="nav-btn" data-tab="shipping" onclick="switchTab('shipping')">
+    <span id="navShipDot" class="nav-dot">۰</span>
+    <span class="ico">🚚</span><span>ارسال</span>
+  </button>
   <button class="nav-btn" data-tab="consignments" onclick="switchTab('consignments')">
     <span class="ico">🤝</span><span>امانی</span>
   </button>
   <button class="nav-btn" data-tab="finance" onclick="switchTab('finance')">
-    <span class="ico">💼</span><span>شراکت و مالی</span>
+    <span class="ico">💼</span><span>مالی</span>
   </button>
   <button class="nav-btn" data-tab="inventory" onclick="switchTab('inventory')">
     <span class="ico">📦</span><span>موجودی</span>
@@ -974,6 +1143,10 @@
       </thead>
       <tbody id="pItemsBody"></tbody>
       <tfoot>
+        <tr id="pShippingFeeRow" style="display:none; background:#f9fbfa; font-weight:700;">
+          <td colspan="10" class="right" id="pShippingFeeLabel">هزینه ارسال:</td>
+          <td id="pShippingFeeVal">۰</td>
+        </tr>
         <tr class="total-row">
           <td colspan="6" class="right"><strong>جمع کل قابل پرداخت (به حروف):</strong> <span id="pGrandTotalWords"></span></td>
           <td id="pSumTotal"></td>
@@ -1022,7 +1195,7 @@
 
   const STATE = {
     currentUser: null,
-    settings: { partner1_name: 'امیر میرزایی', partner2_name: 'شریک دوم', partner1_share: 50, stagnant_days: 45 },
+    settings: { partner1_name: 'امیر میرزایی', partner2_name: 'شریک دوم', partner1_share: 50, stagnant_days: 45, shipping_delay_days: 3 },
     accounts: [],
     products: [],
     nextSerial: '09214301',
@@ -1036,6 +1209,9 @@
     editingInvoiceSerial: null,
     dispatchCart: [],
     invoiceFilter: 'unpaid',
+    deliveryMethod: 'in_person',
+    shippingFilter: 'pending_all',
+    lastBatchShipMessages: [],
     txMode: 'expense',
     financePeriod: '1m',
     periodOffset: 0,
@@ -1320,6 +1496,7 @@
     document.getElementById('backupExcelBtn').style.display = isAdmin ? 'flex' : 'none';
     document.getElementById('partnerSettingsBtn').style.display = isAdmin ? 'inline-flex' : 'none';
     document.querySelector('[data-tab="invoice"]').style.display = isStaff ? 'none' : 'flex';
+    document.querySelector('[data-tab="shipping"]').style.display = isStaff ? 'none' : 'flex';
     document.querySelector('[data-tab="consignments"]').style.display = isStaff ? 'none' : 'flex';
     document.getElementById('addProductCard').style.display = isStaff ? 'none' : 'block';
     ['txMode-income', 'txMode-transfer', 'txMode-partner'].forEach(id => {
@@ -1356,6 +1533,7 @@
     renderDispatchCart();
     renderConsignmentWarehouses();
     renderLegacyInvoices();
+    renderShippingTab();
     renderWalletsAndPartners();
     populateMonthFilter();
     renderFinanceReports();
@@ -1371,6 +1549,7 @@
     const navBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
     if (navBtn) navBtn.classList.add('active');
     if (tabName === 'finance') { renderWalletsAndPartners(); renderFinanceReports(); }
+    if (tabName === 'shipping') renderShippingTab();
   }
 
   function switchFinSub(sub) {
@@ -1631,6 +1810,7 @@
         <div class="field"><label>درصد سهم شریک اول (%)</label><input id="setP1Share" type="number" min="0" max="100" value="${STATE.settings.partner1_share}" /></div>
         <div class="field"><label>هشدار کالای راکد امانی (روز)</label><input id="setStagDays" type="number" min="1" value="${STATE.settings.stagnant_days || 45}" /></div>
       </div>
+      <div class="field"><label>هشدار تأخیر ارسال پستی (چند روز در صف بماند؟)</label><input id="setShipDelayDays" type="number" min="1" value="${STATE.settings.shipping_delay_days || 3}" /></div>
       <div class="grid-2">
         <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
         <button class="btn btn-primary" onclick="savePartnershipSettings()">ذخیره تنظیمات</button>
@@ -1643,12 +1823,13 @@
     const partner2Name = document.getElementById('setP2Name').value.trim();
     const partner1Share = Number(document.getElementById('setP1Share').value);
     const stagnantDays = Number(document.getElementById('setStagDays').value) || 45;
+    const shippingDelayDays = Number(document.getElementById('setShipDelayDays').value) || 3;
     closeModal();
     try {
       const res = await apiCall({
         action: 'update_partnership_settings',
-        partner1Name, partner2Name, partner1Share, stagnantDays
-      }, 'در حال ذخیره تنظیمات شراکت...');
+        partner1Name, partner2Name, partner1Share, stagnantDays, shippingDelayDays
+      }, 'در حال ذخیره تنظیمات...');
       applyBootstrap(res.data);
       showToast('✅ تنظیمات شراکت ذخیره شد.');
     } catch (e) { showToast('❌ ' + e.message); }
@@ -1680,6 +1861,60 @@
   }
 
   // ================= بخش ۱: فاکتور فروش =================
+  // ================= تنظیمات شرکت‌های پستی و تحویل =================
+  const DELIVERY_META = {
+    in_person: { label: 'تحویل حضوری', icon: '🤝', trackUrl: '', defaultPay: 'free', defaultStatus: 'delivered' },
+    post_pishtaz: { label: 'پست پیشتاز', icon: '📮', trackUrl: 'https://tracking.post.ir/', defaultPay: 'prepaid', defaultStatus: 'pending' },
+    post_normal: { label: 'پست عادی', icon: '📬', trackUrl: 'https://tracking.post.ir/', defaultPay: 'prepaid', defaultStatus: 'pending' },
+    tipax: { label: 'تیپاکس', icon: '🚚', trackUrl: 'https://tipaxco.com/tracking', defaultPay: 'cod', defaultStatus: 'pending' },
+    chapar: { label: 'چاپار', icon: '📦', trackUrl: 'https://www.chaparnet.com/track', defaultPay: 'cod', defaultStatus: 'pending' },
+    dekapost: { label: 'دکاپست', icon: '✉️', trackUrl: 'https://tracking.dekapost.ir/', defaultPay: 'cod', defaultStatus: 'pending' }
+  };
+  const FULFILL_LABELS = {
+    pending: { text: 'در انتظار ارسال', cls: 'badge-warn' },
+    ready_pickup: { text: 'آماده تحویل حضوری', cls: 'badge-info' },
+    shipped: { text: 'ارسال‌شده', cls: 'badge-ok' },
+    delivered: { text: 'تحویل‌شده', cls: 'badge-ok' },
+    returned: { text: 'مرجوعی', cls: 'badge-err' }
+  };
+  function getDeliveryMeta(m) { return DELIVERY_META[m] || DELIVERY_META.in_person; }
+  function getShipPayLabel(p) { return p === 'cod' ? 'پس‌کرایه' : (p === 'free' ? 'ارسال رایگان' : 'پیش‌کرایه'); }
+
+  function selectDeliveryMethod(method, keepCustomValues = false) {
+    STATE.deliveryMethod = DELIVERY_META[method] ? method : 'in_person';
+    Object.keys(DELIVERY_META).forEach(k => {
+      const btn = document.getElementById('dm-' + k);
+      if (btn) btn.classList.toggle('active', k === STATE.deliveryMethod);
+    });
+    const meta = getDeliveryMeta(STATE.deliveryMethod);
+    if (!keepCustomValues) {
+      document.getElementById('invFulfillStatus').value = meta.defaultStatus;
+      document.getElementById('invShipPayType').value = meta.defaultPay;
+      if (meta.defaultPay !== 'prepaid') document.getElementById('invCustShipFee').value = 0;
+    }
+    onShipPayTypeChange();
+  }
+
+  function onShipPayTypeChange() {
+    const payType = document.getElementById('invShipPayType').value;
+    const isPrepaid = payType === 'prepaid';
+    document.getElementById('invShipFeeWrap').style.display = isPrepaid ? 'block' : 'none';
+    if (!isPrepaid) document.getElementById('invCustShipFee').value = 0;
+    renderCart(false);
+  }
+
+  function getComposedBuyerAddress() {
+    const parts = [
+      document.getElementById('buyerProvince').value.trim(),
+      document.getElementById('buyerCity').value.trim(),
+      document.getElementById('buyerAddress').value.trim()
+    ].filter(Boolean);
+    const postal = toEnDigits(document.getElementById('buyerPostal').value.trim());
+    let str = parts.join(' - ');
+    if (postal) str += (str ? ' | ' : '') + 'کدپستی: ' + postal;
+    return str;
+  }
+
   function toggleInvoiceAccountFields() {
     const isCash = document.getElementById('invPaymentType').value === 'نقدی';
     const isEditing = !!STATE.editingInvoiceSerial;
@@ -1710,17 +1945,21 @@
   function removeCartItem(idx) { STATE.cart.splice(idx, 1); renderCart(); }
 
   function calcCartTotals() {
-    let sumTotal = 0, sumAfterDisc = 0, sumTax = 0, grandTotal = 0;
+    let sumTotal = 0, sumAfterDisc = 0, sumTax = 0, itemsGrand = 0;
     const rows = STATE.cart.map(item => {
       const total = item.qty * item.unitPrice;
       const discAmt = Math.round(total * (item.discount / 100));
       const afterDisc = total - discAmt;
       const taxAmt = Math.round(afterDisc * (item.tax / 100));
       const finalAmt = afterDisc + taxAmt;
-      sumTotal += total; sumAfterDisc += afterDisc; sumTax += taxAmt; grandTotal += finalAmt;
+      sumTotal += total; sumAfterDisc += afterDisc; sumTax += taxAmt; itemsGrand += finalAmt;
       return { ...item, total, discAmt, afterDisc, taxAmt, finalAmt };
     });
-    return { rows, sumTotal, sumAfterDisc, sumTax, grandTotal };
+    const shipPayEl = document.getElementById('invShipPayType');
+    const shipFeeEl = document.getElementById('invCustShipFee');
+    const shippingFee = (shipPayEl && shipPayEl.value === 'prepaid') ? Math.max(0, Number(shipFeeEl?.value) || 0) : 0;
+    const grandTotal = itemsGrand + shippingFee;
+    return { rows, sumTotal, sumAfterDisc, sumTax, itemsGrand, shippingFee, grandTotal };
   }
 
   function renderCart(rebuild = true) {
@@ -1788,6 +2027,14 @@
       </tr>
     `).join('');
 
+    const shipRow = document.getElementById('pShippingFeeRow');
+    if (calc.shippingFee > 0) {
+      shipRow.style.display = 'table-row';
+      document.getElementById('pShippingFeeLabel').textContent = 'هزینه ارسال (' + getDeliveryMeta(STATE.deliveryMethod).label + '):';
+      document.getElementById('pShippingFeeVal').textContent = fmtFa(calc.shippingFee);
+    } else {
+      shipRow.style.display = 'none';
+    }
     document.getElementById('pSumTotal').textContent = fmtFa(calc.sumTotal);
     document.getElementById('pSumAfterDisc').textContent = fmtFa(calc.sumAfterDisc);
     document.getElementById('pSumTax').textContent = fmtFa(calc.sumTax);
@@ -1863,10 +2110,18 @@
       tax: Number(it.tax) || 0
     }));
 
+    selectDeliveryMethod(inv.deliveryMethod || 'in_person', true);
+    document.getElementById('invFulfillStatus').value = inv.fulfillmentStatus || getDeliveryMeta(inv.deliveryMethod).defaultStatus;
+    document.getElementById('invShipPayType').value = inv.shippingPayType || 'free';
+    document.getElementById('invCustShipFee').value = Number(inv.customerShippingFee) || 0;
+    document.getElementById('invShipNote').value = inv.shippingNote || '';
+    document.getElementById('buyerAddress').value = inv.buyerAddressFull || '';
+    onShipPayTypeChange();
+
     document.getElementById('invDeductStock').checked = true;
     document.getElementById('invDeductStockLabel').textContent = 'اصلاح خودکار اختلاف موجودی انبار اصلی';
-    document.getElementById('invResendPngWrap').style.display = 'flex';
-    document.getElementById('invResendPng').checked = true;
+    document.getElementById('invSendPngLabel').textContent = 'ارسال تصویر اصلاح‌شده فاکتور به تلگرام / کانال';
+    document.getElementById('invSendPng').checked = true;
     document.getElementById('issueInvoiceBtn').textContent = '💾 ذخیره اصلاحات فاکتور';
 
     toggleInvoiceAccountFields();
@@ -1890,8 +2145,11 @@
     document.getElementById('buyerCity').value = '';
     document.getElementById('buyerPostal').value = '';
     document.getElementById('buyerAddress').value = '';
+    selectDeliveryMethod('in_person', false);
+    document.getElementById('invShipNote').value = '';
     document.getElementById('invDeductStockLabel').textContent = 'کسر خودکار اقلام این فاکتور از موجودی انبار اصلی';
-    document.getElementById('invResendPngWrap').style.display = 'none';
+    document.getElementById('invSendPngLabel').textContent = 'ارسال تصویر فاکتور به تلگرام / کانال';
+    document.getElementById('invSendPng').checked = true;
     document.getElementById('issueInvoiceBtn').textContent = '✅ صدور و ارسال فاکتور';
     toggleInvoiceAccountFields();
     renderCart();
@@ -1904,7 +2162,7 @@
   async function issueInvoice() {
     if (!STATE.cart.length) return showToast('ابتدا حداقل یک کالا اضافه کنید.');
     const isEditing = !!STATE.editingInvoiceSerial;
-    const sendPng = !isEditing || document.getElementById('invResendPng').checked;
+    const sendPng = document.getElementById('invSendPng').checked;
 
     showLoading(isEditing ? 'در حال ذخیره اصلاحات فاکتور...' : 'در حال تولید تصویر فاکتور و ارسال به تلگرام...');
     try {
@@ -1936,6 +2194,12 @@
             paidDate: document.getElementById('invEditPaidDate').value.trim(),
             accountId: document.getElementById('invAccountId').value,
             channel: document.getElementById('invChannel').value,
+            deliveryMethod: STATE.deliveryMethod,
+            fulfillmentStatus: document.getElementById('invFulfillStatus').value,
+            shippingPayType: document.getElementById('invShipPayType').value,
+            customerShippingFee: meta.calc.shippingFee,
+            buyerAddressFull: getComposedBuyerAddress(),
+            shippingNote: document.getElementById('invShipNote').value.trim(),
             grandTotal: meta.calc.grandTotal,
             items: meta.calc.rows
           }
@@ -1957,11 +2221,20 @@
             paymentType: meta.payType,
             accountId: document.getElementById('invAccountId').value,
             channel: document.getElementById('invChannel').value,
+            deliveryMethod: STATE.deliveryMethod,
+            fulfillmentStatus: document.getElementById('invFulfillStatus').value,
+            shippingPayType: document.getElementById('invShipPayType').value,
+            customerShippingFee: meta.calc.shippingFee,
+            buyerAddressFull: getComposedBuyerAddress(),
+            shippingNote: document.getElementById('invShipNote').value.trim(),
             grandTotal: meta.calc.grandTotal,
             items: meta.calc.rows
           }
-        }, 'در حال ارسال فاکتور و ثبت در حساب‌ها...');
+        }, sendPng ? 'در حال ارسال فاکتور و ثبت در حساب‌ها...' : 'در حال ثبت سفارش در سیستم...');
         STATE.cart = [];
+        document.getElementById('invCustShipFee').value = 0;
+        document.getElementById('invShipNote').value = '';
+        selectDeliveryMethod('in_person', false);
         applyBootstrap(res.data);
         showToast('✅ فاکتور شماره ' + toFaDigits(res.serial) + ' ارسال و در سیستم ثبت شد.');
       }
@@ -2480,7 +2753,10 @@
             <span class="badge ${isUnpaid ? 'badge-warn' : 'badge-ok'}">${inv.paymentType} / ${inv.paymentStatus}</span>
           </div>
           <div style="font-size:12px; color:var(--muted); margin-bottom:6px; line-height:1.7;">
-            تاریخ صدور: ${toFaDigits(inv.jalaliDate)} | صادرکننده: ${inv.createdByName || '—'}
+            تاریخ صدور: ${toFaDigits(inv.jalaliDate)} | صادرکننده: ${inv.createdByName || '—'}<br/>
+            ${getDeliveryMeta(inv.deliveryMethod).icon} ${getDeliveryMeta(inv.deliveryMethod).label}
+            <span class="badge ${(FULFILL_LABELS[inv.fulfillmentStatus]||FULFILL_LABELS.delivered).cls}" style="font-size:10px;">${(FULFILL_LABELS[inv.fulfillmentStatus]||FULFILL_LABELS.delivered).text}</span>
+            ${inv.trackingCode ? ` • کد رهگیری: <span dir="ltr"><strong>${inv.trackingCode}</strong></span>` : ''}
             ${itemsText ? `<br/>اقلام: ${itemsText}` : ''}
             ${inv.paidDate ? `<br/>تاریخ پرداخت: <strong>${toFaDigits(inv.paidDate)}</strong> ${inv.paymentNote ? `(${inv.paymentNote})` : ''}` : ''}
           </div>
@@ -2488,6 +2764,7 @@
             <strong style="color:var(--primary); font-size:14px;">${fmtFa(inv.grandTotal)} ریال</strong>
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
               ${isUnpaid ? `<button class="btn btn-success btn-sm" onclick="openSettleModal('${inv.serial}','${(inv.buyerName||'').replace(/'/g,'')}',${inv.grandTotal})">💰 ثبت پرداخت</button>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="openSingleShipModal('${inv.serial}')">🚚 ارسال</button>
               <button class="btn btn-outline btn-sm" onclick="startEditInvoice('${inv.serial}')">✏️ ویرایش</button>
               ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="openDeleteInvoiceModal('${inv.serial}')">🗑 حذف</button>` : ''}
             </div>
@@ -2828,6 +3105,18 @@
     netEl.textContent = fmtSignedFa(net);
     netEl.className = 'val ' + (net >= 0 ? 'text-success' : 'text-danger');
 
+    const totalShipIn = STATE.invoices.reduce((s, inv) => s + (Number(inv.customerShippingFee) || 0), 0);
+    const totalShipOut = STATE.transactions.filter(t => t.type === 'expense' && t.category === 'هزینه ارسال پستی').reduce((s, t) => s + t.amount, 0);
+    const shipNet = totalShipIn - totalShipOut;
+    const fsi = document.getElementById('finShipIn');
+    if (fsi) {
+      fsi.textContent = fmtFa(totalShipIn);
+      document.getElementById('finShipOut').textContent = fmtFa(totalShipOut);
+      const fsn = document.getElementById('finShipNet');
+      fsn.textContent = fmtSignedFa(shipNet) + ' ریال';
+      fsn.className = shipNet >= 0 ? 'text-success' : 'text-danger';
+    }
+
     renderBreakdown('channelBreakdown', 'channelCatCount', incomeList, income, 'cat-bar-channel', t => t.channel || 'سایر', 'کانال');
     renderBreakdown('incomeCatBreakdown', 'incCatCount', incomeList, income, 'cat-bar-income', t => t.category);
     renderBreakdown('expenseCatBreakdown', 'expCatCount', expenseList, expense, 'cat-bar-expense', t => t.category);
@@ -3053,6 +3342,480 @@
       const res = await apiCall({ action: 'delete_user', telegramId }, 'در حال حذف...');
       applyBootstrap(res.data);
       showToast('کاربر حذف شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  // ================= ماژول جامع صف ارسال‌ها، کد رهگیری و رسید کلی =================
+  function getShippingCounts() {
+    const delayLimit = Number(STATE.settings.shipping_delay_days) || 3;
+    const counts = {
+      pending_all: 0, post_pishtaz: 0, post_normal: 0, tipax: 0, chapar: 0, dekapost: 0,
+      ready_pickup: 0, shipped: 0, delivered: 0, returned: 0, delayed: 0
+    };
+    STATE.invoices.forEach(inv => {
+      if (inv.fulfillmentStatus === 'pending' && inv.deliveryMethod !== 'in_person') {
+        counts.pending_all++;
+        if (counts[inv.deliveryMethod] !== undefined) counts[inv.deliveryMethod]++;
+        if (daysSinceJalali(inv.jalaliDate) >= delayLimit) counts.delayed++;
+      } else if (inv.fulfillmentStatus === 'ready_pickup') {
+        counts.ready_pickup++;
+      } else if (inv.fulfillmentStatus === 'shipped') {
+        counts.shipped++;
+      } else if (inv.fulfillmentStatus === 'delivered') {
+        counts.delivered++;
+      } else if (inv.fulfillmentStatus === 'returned') {
+        counts.returned++;
+      }
+    });
+    return counts;
+  }
+
+  function setShippingFilter(flt) {
+    STATE.shippingFilter = flt;
+    renderShippingTab();
+  }
+
+  function getFilteredShippingInvoices() {
+    const flt = STATE.shippingFilter || 'pending_all';
+    return STATE.invoices.filter(inv => {
+      if (flt === 'pending_all') return inv.fulfillmentStatus === 'pending' && inv.deliveryMethod !== 'in_person';
+      if (['post_pishtaz', 'post_normal', 'tipax', 'chapar', 'dekapost'].includes(flt)) {
+        return inv.fulfillmentStatus === 'pending' && inv.deliveryMethod === flt;
+      }
+      return inv.fulfillmentStatus === flt;
+    });
+  }
+
+  function renderShippingTab() {
+    const counts = getShippingCounts();
+    const delayLimit = Number(STATE.settings.shipping_delay_days) || 3;
+
+    // به‌روزرسانی نقطه قرمز تعداد صف ارسال روی نوار پایین
+    const dot = document.getElementById('navShipDot');
+    if (dot) {
+      const alertCount = counts.pending_all + counts.ready_pickup;
+      if (alertCount > 0) {
+        dot.textContent = toFaDigits(alertCount);
+        dot.style.display = 'flex';
+        dot.style.background = counts.delayed > 0 ? 'var(--danger)' : 'var(--warning)';
+      } else {
+        dot.style.display = 'none';
+      }
+    }
+
+    // بنر تأخیر
+    const delayBanner = document.getElementById('shipDelayBanner');
+    if (counts.delayed > 0) {
+      delayBanner.style.display = 'flex';
+      document.getElementById('shipDelayText').textContent = `⚠️ ${toFaDigits(counts.delayed)} سفارش بیش از ${toFaDigits(delayLimit)} روز در انتظار ارسال است!`;
+    } else {
+      delayBanner.style.display = 'none';
+    }
+
+    // آمار مالی ارسال
+    const totalFeeIn = STATE.invoices.reduce((s, inv) => s + (Number(inv.customerShippingFee) || 0), 0);
+    const totalCostOut = STATE.transactions.filter(t => t.type === 'expense' && t.category === 'هزینه ارسال پستی').reduce((s, t) => s + t.amount, 0);
+    const shipNet = totalFeeIn - totalCostOut;
+
+    document.getElementById('shipPendingCount').textContent = toFaDigits(counts.pending_all) + ' بسته';
+    document.getElementById('shipFeeInSum').textContent = fmtFa(totalFeeIn);
+    document.getElementById('shipCostOutSum').textContent = fmtFa(totalCostOut);
+    const netEl = document.getElementById('shipNetBalance');
+    netEl.textContent = fmtSignedFa(shipNet) + ' ریال';
+    netEl.className = shipNet >= 0 ? 'text-success' : 'text-danger';
+
+    // چیپ‌های فیلتر شرکت پستی و وضعیت
+    const chips = [
+      { id: 'pending_all', label: `همه در انتظار (${toFaDigits(counts.pending_all)})` },
+      { id: 'post_pishtaz', label: `پست پیشتاز (${toFaDigits(counts.post_pishtaz)})` },
+      { id: 'post_normal', label: `پست عادی (${toFaDigits(counts.post_normal)})` },
+      { id: 'tipax', label: `تیپاکس (${toFaDigits(counts.tipax)})` },
+      { id: 'chapar', label: `چاپار (${toFaDigits(counts.chapar)})` },
+      { id: 'dekapost', label: `دکاپست (${toFaDigits(counts.dekapost)})` },
+      { id: 'ready_pickup', label: `آماده حضوری (${toFaDigits(counts.ready_pickup)})` },
+      { id: 'shipped', label: `ارسال‌شده (${toFaDigits(counts.shipped)})` },
+      { id: 'delivered', label: `تحویل‌شده (${toFaDigits(counts.delivered)})` },
+      { id: 'returned', label: `مرجوعی (${toFaDigits(counts.returned)})` }
+    ];
+    document.getElementById('shippingFilterChips').innerHTML = chips.map(ch =>
+      `<button type="button" class="chip-btn ${STATE.shippingFilter === ch.id ? 'active' : ''}" onclick="setShippingFilter('${ch.id}')">${ch.label}</button>`
+    ).join('');
+
+    const list = getFilteredShippingInvoices();
+    const isQueueView = ['pending_all', 'post_pishtaz', 'post_normal', 'tipax', 'chapar', 'dekapost', 'ready_pickup'].includes(STATE.shippingFilter);
+    document.getElementById('shippingLabelActions').style.display = (isQueueView && list.length > 0) ? 'grid' : 'none';
+
+    const el = document.getElementById('shippingListContainer');
+    if (!list.length) {
+      el.innerHTML = '<div class="card" style="text-align:center; color:var(--muted); padding:18px;">سفارشی در این دسته وجود ندارد.</div>';
+      return;
+    }
+
+    el.innerHTML = list.map(inv => {
+      const dm = getDeliveryMeta(inv.deliveryMethod);
+      const fl = FULFILL_LABELS[inv.fulfillmentStatus] || FULFILL_LABELS.pending;
+      const isPending = inv.fulfillmentStatus === 'pending';
+      const daysWait = isPending ? daysSinceJalali(inv.jalaliDate) : 0;
+      const isDelayed = isPending && inv.deliveryMethod !== 'in_person' && daysWait >= delayLimit;
+      const itemsText = (inv.items && inv.items.length) ? inv.items.map(it => `${it.name} ×${toFaDigits(it.qty)}`).join('، ') : '—';
+      const isPaid = inv.paymentStatus === 'پرداخت‌شده';
+
+      return `
+        <div class="card" style="${isDelayed ? 'border-color:var(--danger); border-width:1.5px;' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+            <strong>${dm.icon} ${toFaDigits(inv.serial)} — ${inv.buyerName || 'بدون نام'}</strong>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              ${isDelayed ? `<span class="badge badge-err">⚠️ تأخیر ${toFaDigits(daysWait)} روز</span>` : ''}
+              <span class="badge ${fl.cls}">${fl.text}</span>
+            </div>
+          </div>
+
+          <div style="font-size:11.5px; color:var(--muted); line-height:1.75; margin-bottom:8px;">
+            <span>شرکت: <strong>${dm.label}</strong> (${getShipPayLabel(inv.shippingPayType)})</span>
+            • <span>مالی: <strong class="${isPaid ? 'text-success' : 'text-warning'}">${inv.paymentStatus}</strong></span><br/>
+            تاریخ ثبت: ${toFaDigits(inv.jalaliDate)}
+            ${inv.buyerPhone ? ` • تلفن: <span dir="ltr">${inv.buyerPhone}</span>` : ''}<br/>
+            ${inv.buyerAddressFull ? `📍 ${inv.buyerAddressFull}<br/>` : ''}
+            📦 اقلام: ${itemsText}<br/>
+            ${inv.customerShippingFee > 0 ? `💵 کرایه دریافتی: ${fmtFa(inv.customerShippingFee)} ریال` : ''}
+            ${inv.actualShippingCost > 0 ? ` • 🧾 واقعی پست: ${fmtFa(inv.actualShippingCost)} ریال ${inv.shippingBatchId ? '(رسید کلی)' : `(${getAccountName(inv.shippingPaidByAccount)})`}` : ''}
+            ${inv.trackingCode ? `<br/>🔎 کد رهگیری: <strong dir="ltr" style="color:var(--primary);">${inv.trackingCode}</strong>` : ''}
+            ${inv.shippedAt ? ` • ⏱ ارسال: ${toFaDigits(inv.shippedAt)}` : ''}
+            ${inv.shippingNote ? `<br/>📝 ${inv.shippingNote}` : ''}
+          </div>
+
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${inv.fulfillmentStatus === 'pending' ? `
+              <button class="btn btn-primary btn-sm" style="width:auto;" onclick="openSingleShipModal('${inv.serial}')">📮 ثبت ارسال و کد رهگیری</button>
+              <button class="btn btn-outline btn-sm" onclick="copySingleLabel('${inv.serial}')">📋 لیبل</button>
+            ` : ''}
+            ${inv.fulfillmentStatus === 'ready_pickup' ? `
+              <button class="btn btn-success btn-sm" onclick="markOrderStatus('${inv.serial}', 'delivered')">✅ تحویل حضوری انجام شد</button>
+              <button class="btn btn-outline btn-sm" onclick="openSingleShipModal('${inv.serial}')">🔄 ویرایش روش/وضعیت</button>
+            ` : ''}
+            ${inv.fulfillmentStatus === 'shipped' ? `
+              <button class="btn btn-accent btn-sm" onclick="openCustomerTrackModal('${inv.serial}')">💬 پیام رهگیری مشتری</button>
+              <button class="btn btn-success btn-sm" onclick="markOrderStatus('${inv.serial}', 'delivered')">✅ تحویل شد</button>
+              <button class="btn btn-outline btn-sm" onclick="openSingleShipModal('${inv.serial}')">✏️ ویرایش ارسال</button>
+            ` : ''}
+            ${(inv.fulfillmentStatus === 'delivered' || inv.fulfillmentStatus === 'returned') ? `
+              ${inv.trackingCode ? `<button class="btn btn-accent btn-sm" onclick="openCustomerTrackModal('${inv.serial}')">💬 پیام رهگیری</button>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="openSingleShipModal('${inv.serial}')">✏️ ویرایش</button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function formatLabelForOrder(inv, idx = null) {
+    const dm = getDeliveryMeta(inv.deliveryMethod);
+    const items = (inv.items || []).map(it => `${it.name} (${toFaDigits(it.qty)})`).join('، ');
+    const lines = [
+      `${idx !== null ? toFaDigits(idx + 1) + ') ' : ''}📦 ${dm.label} — ${getShipPayLabel(inv.shippingPayType)} (سریال ${toFaDigits(inv.serial)})`,
+      `گیرنده: ${inv.buyerName || '—'}`,
+      `تلفن: ${inv.buyerPhone || '—'}`,
+      `آدرس: ${inv.buyerAddressFull || 'ثبت نشده'}`,
+      `اقلام: ${items || '—'}`
+    ];
+    if (inv.shippingNote) lines.push(`یادداشت: ${inv.shippingNote}`);
+    return lines.join('\n');
+  }
+
+  function copySingleLabel(serial) {
+    const inv = STATE.invoices.find(x => x.serial === serial);
+    if (!inv) return;
+    copyPlainText(formatLabelForOrder(inv), '✅ لیبل آدرس بسته کپی شد.');
+  }
+
+  function copyCurrentShippingLabels() {
+    const list = getFilteredShippingInvoices();
+    if (!list.length) return showToast('لیستی برای کپی وجود ندارد.');
+    const header = `📋 لیبل بسته‌های صف ارسال (${toFaDigits(list.length)} سفارش) — ${toFaDigits(getTodayJalali())}\n========================\n`;
+    const body = list.map((inv, idx) => formatLabelForOrder(inv, idx)).join('\n------------------------\n');
+    copyPlainText(header + body, '✅ تمام لیبل‌های این دسته کپی شدند.');
+  }
+
+  async function sendCurrentShippingLabelsToTg() {
+    const list = getFilteredShippingInvoices();
+    if (!list.length) return showToast('لیستی برای ارسال وجود ندارد.');
+    const header = `📋 لیست لیبل آدرس بسته‌ها (${toFaDigits(list.length)} سفارش)\n========================\n`;
+    const body = list.map((inv, idx) => formatLabelForOrder(inv, idx)).join('\n------------------------\n');
+    try {
+      await apiCall({ action: 'send_shipping_labels', text: (header + body).slice(0, 3900) }, 'در حال ارسال لیبل‌ها به تلگرام...');
+      showToast('✅ لیست لیبل‌ها به چت تلگرام شما ارسال شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  function copyPlainText(text, successMsg = '✅ کپی شد.') {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(successMsg); } catch (e) { showToast('کپی انجام نشد.'); }
+    document.body.removeChild(ta);
+  }
+
+  function buildCustomerTrackingMessage(inv) {
+    const dm = getDeliveryMeta(inv.deliveryMethod);
+    const lines = [
+      `سلام ${inv.buyerName || 'همراه گرامی'} عزیز 🌿`,
+      `بسته شما از فروشگاه روناکی (سفارش شماره ${toFaDigits(inv.serial)}) از طریق *${dm.label}* ارسال شد.`
+    ];
+    if (inv.shippingPayType === 'cod') lines.push(`💳 هزینه ارسال به صورت *پس‌کرایه* هنگام تحویل پرداخت می‌شود.`);
+    if (inv.trackingCode) lines.push(`🔎 کد رهگیری مرسوله:\n${inv.trackingCode}`);
+    if (dm.trackUrl) lines.push(`🌐 لینک پیگیری آنلاین:\n${dm.trackUrl}`);
+    lines.push(`سپاس از خرید شما 🌸`);
+    return lines.join('\n\n');
+  }
+
+  function openCustomerTrackModal(serial) {
+    const inv = STATE.invoices.find(x => x.serial === serial);
+    if (!inv) return;
+    const msg = buildCustomerTrackingMessage(inv);
+    openModal(`
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; color:var(--primary);">💬 پیام آماده رهگیری برای مشتری</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal()">بستن</button>
+      </div>
+      <textarea id="custTrackText" rows="9" readonly style="font-size:12.5px; background:#f8faf9; line-height:1.75;">${msg}</textarea>
+      <button class="btn btn-primary" style="margin-top:10px;" type="button" onclick="copyPlainText(document.getElementById('custTrackText').value, '✅ پیام آماده رهگیری کپی شد؛ برای مشتری ارسال کنید.')">📋 کپی پیام مشتری</button>
+    `);
+  }
+
+  function openSingleShipModal(serial) {
+    const inv = STATE.invoices.find(x => x.serial === serial);
+    if (!inv) return;
+    const accOpts = STATE.accounts.filter(a => a.active !== false).map(a =>
+      `<option value="${a.id}" ${inv.shippingPaidByAccount === a.id ? 'selected' : ''}>${a.name}</option>`
+    ).join('');
+    const methodOpts = Object.entries(DELIVERY_META).map(([k, v]) =>
+      `<option value="${k}" ${inv.deliveryMethod === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`
+    ).join('');
+    const nowDT = inv.shippedAt || (getTodayJalali() + ' ' + String(new Date().getHours()).padStart(2,'0') + ':' + String(new Date().getMinutes()).padStart(2,'0'));
+    const hasBatch = !!inv.shippingBatchId;
+
+    openModal(`
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; color:var(--primary);">📮 مدیریت ارسال فاکتور ${toFaDigits(inv.serial)}</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal()">بستن</button>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:9px;">
+        خریدار: <strong>${inv.buyerName || '—'}</strong> • کرایه دریافتی از مشتری: <strong>${fmtFa(inv.customerShippingFee)} ریال</strong>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>روش ارسال / شرکت</label><select id="ssMethod">${methodOpts}</select></div>
+        <div class="field">
+          <label>وضعیت جدید بسته</label>
+          <select id="ssStatus">
+            <option value="shipped" ${(inv.fulfillmentStatus === 'pending' || inv.fulfillmentStatus === 'shipped') ? 'selected' : ''}>ارسال‌شده</option>
+            <option value="pending">در انتظار ارسال</option>
+            <option value="ready_pickup" ${inv.fulfillmentStatus === 'ready_pickup' ? 'selected' : ''}>آماده تحویل حضوری</option>
+            <option value="delivered" ${inv.fulfillmentStatus === 'delivered' ? 'selected' : ''}>تحویل‌شده</option>
+            <option value="returned" ${inv.fulfillmentStatus === 'returned' ? 'selected' : ''}>مرجوعی</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>کد رهگیری پستی</label><input id="ssTrack" type="text" dir="ltr" value="${inv.trackingCode || ''}" placeholder="20 یا 24 رقمی..." /></div>
+        <div class="field"><label>تاریخ و ساعت ارسال</label><input id="ssShippedAt" type="text" dir="ltr" value="${nowDT}" /></div>
+      </div>
+      <div class="field">
+        <label>پرداخت کرایه واقعی پست</label>
+        <select id="ssCostMode" onchange="toggleSingleShipCostFields()">
+          <option value="single" ${(!hasBatch && (inv.actualShippingCost > 0 || inv.shippingPayType === 'prepaid')) ? 'selected' : ''}>ثبت هزینه واقعی این بسته (کسر از کارت/صندوق)</option>
+          <option value="clear" ${(inv.shippingPayType === 'cod' && !inv.actualShippingCost) ? 'selected' : ''}>پس‌کرایه / بدون هزینه برای ما (۰ ریال)</option>
+          <option value="keep" ${hasBatch ? 'selected' : ''}>${hasBatch ? 'حفظ رسید گروهی قبلی (بدون تغییر هزینه)' : 'بعداً با رسید کلی روزانه ثبت می‌کنم'}</option>
+        </select>
+      </div>
+      <div id="ssCostFields" class="grid-2">
+        <div class="field"><label>هزینه واقعی قبض پست (ریال)</label><input id="ssActualCost" type="number" min="0" value="${inv.actualShippingCost || 0}" /></div>
+        <div class="field"><label>پرداخت از کدام کارت / صندوق؟</label><select id="ssAccountId">${accOpts}</select></div>
+      </div>
+      <div class="field"><label>یادداشت ارسال</label><input id="ssNote" type="text" value="${inv.shippingNote || ''}" /></div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:12px; margin-bottom:10px; cursor:pointer;">
+        <input id="ssNotifyTg" type="checkbox" checked style="width:auto;" />
+        ارسال اعلان ارسال بسته به مدیر در تلگرام
+      </label>
+      <div class="grid-2">
+        <button class="btn btn-outline" type="button" onclick="closeModal()">انصراف</button>
+        <button class="btn btn-success" type="button" onclick="saveSingleShip('${inv.serial}')">✅ ذخیره وضعیت ارسال</button>
+      </div>
+    `);
+    toggleSingleShipCostFields();
+  }
+
+  function toggleSingleShipCostFields() {
+    const m = document.getElementById('ssCostMode')?.value;
+    const f = document.getElementById('ssCostFields');
+    if (f) f.style.display = m === 'single' ? 'grid' : 'none';
+  }
+
+  async function saveSingleShip(serial) {
+    const deliveryMethod = document.getElementById('ssMethod').value;
+    const fulfillmentStatus = document.getElementById('ssStatus').value;
+    const trackingCode = document.getElementById('ssTrack').value.trim();
+    const shippedAt = document.getElementById('ssShippedAt').value.trim();
+    const costAction = document.getElementById('ssCostMode').value;
+    const actualShippingCost = costAction === 'single' ? (Number(document.getElementById('ssActualCost').value) || 0) : 0;
+    const shippingPaidByAccount = document.getElementById('ssAccountId').value;
+    const shippingNote = document.getElementById('ssNote').value.trim();
+    const notifyTelegram = document.getElementById('ssNotifyTg').checked;
+    closeModal();
+    try {
+      const res = await apiCall({
+        action: 'update_shipping',
+        serial, deliveryMethod, fulfillmentStatus, trackingCode, shippedAt,
+        costAction, actualShippingCost, shippingPaidByAccount, shippingNote, notifyTelegram
+      }, 'در حال ذخیره وضعیت ارسال...');
+      applyBootstrap(res.data);
+      if (fulfillmentStatus === 'shipped') {
+        openCustomerTrackModal(serial);
+      } else {
+        showToast('✅ وضعیت ارسال ذخیره شد.');
+      }
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  async function markOrderStatus(serial, status) {
+    try {
+      const res = await apiCall({
+        action: 'update_shipping',
+        serial, fulfillmentStatus: status, costAction: 'keep', notifyTelegram: false
+      }, 'در حال به‌روزرسانی وضعیت...');
+      applyBootstrap(res.data);
+      showToast('✅ وضعیت بسته به‌روزرسانی شد.');
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  function openBatchShipModal() {
+    const pendingList = getFilteredShippingInvoices().filter(i => i.fulfillmentStatus === 'pending' && i.deliveryMethod !== 'in_person');
+    const sourceList = pendingList.length
+      ? pendingList
+      : STATE.invoices.filter(i => i.fulfillmentStatus === 'pending' && i.deliveryMethod !== 'in_person');
+
+    if (!sourceList.length) return showToast('هیچ بسته پستی در انتظار ارسال وجود ندارد.');
+
+    const accOpts = STATE.accounts.filter(a => a.active !== false).map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+    const nowDT = getTodayJalali() + ' ' + String(new Date().getHours()).padStart(2,'0') + ':' + String(new Date().getMinutes()).padStart(2,'0');
+    const carrierLabel = (DELIVERY_META[STATE.shippingFilter] && DELIVERY_META[STATE.shippingFilter].label) || 'پستی';
+
+    openModal(`
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; color:var(--primary);">⚡ ثبت ارسال گروهی (${toFaDigits(sourceList.length)} بسته)</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal()">بستن</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">
+        بسته‌های تحویل‌شده به پست را تیک بزنید، کد رهگیری هرکدام را وارد کنید و رسید کلی (یا هزینه تکی) را ثبت نمایید.
+      </div>
+      <div class="field">
+        <label>نحوه ثبت هزینه پست</label>
+        <select id="bsCostMode" onchange="toggleBatchCostFields()">
+          <option value="bulk">🧾 رسید کلی روزانه (یک مبلغ کل برای همه بسته‌های امروز)</option>
+          <option value="per_item">تک‌به‌تک (هزینه جداگانه جلوی هر بسته)</option>
+          <option value="none">پس‌کرایه / ثبت هزینه بعداً (۰ ریال)</option>
+        </select>
+      </div>
+      <div class="grid-2" id="bsBulkRow">
+        <div class="field"><label>جمع کل قبض اداره پست (ریال)</label><input id="bsTotalCost" type="number" min="0" placeholder="مثلاً 1450000" /></div>
+        <div class="field"><label>پرداخت از کدام کارت / صندوق؟</label><select id="bsAccountId">${accOpts}</select></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>تاریخ و ساعت ارسال</label><input id="bsShippedAt" type="text" dir="ltr" value="${nowDT}" /></div>
+        <div class="field"><label>یادداشت کلی (اختیاری)</label><input id="bsNote" type="text" placeholder="تحویل باجه مرکزی..." /></div>
+      </div>
+      <div style="max-height:240px; overflow-y:auto; margin-bottom:10px;">
+        ${sourceList.map(inv => `
+          <div class="batch-order-row" data-serial="${inv.serial}">
+            <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; cursor:pointer; margin-bottom:5px;">
+              <input type="checkbox" class="bs-chk" value="${inv.serial}" checked style="width:auto;" />
+              ${getDeliveryMeta(inv.deliveryMethod).icon} ${toFaDigits(inv.serial)} — ${inv.buyerName || '—'}
+              <small style="color:var(--muted); font-weight:400;">(${getDeliveryMeta(inv.deliveryMethod).label})</small>
+            </label>
+            <input type="text" dir="ltr" class="bs-track" data-serial="${inv.serial}" placeholder="کد رهگیری پستی..." style="padding:7px 9px; font-size:12px;" />
+            <input type="number" min="0" class="bs-item-cost" data-serial="${inv.serial}" placeholder="هزینه واقعی این بسته (ریال)..." style="padding:7px 9px; font-size:12px; margin-top:5px; display:none;" />
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn btn-success" style="width:100%;" type="button" onclick="submitBatchShip('${carrierLabel}')">✅ ثبت ارسال گروهی و صدور پیام‌های مشتری</button>
+    `);
+    toggleBatchCostFields();
+  }
+
+  function toggleBatchCostFields() {
+    const mode = document.getElementById('bsCostMode')?.value;
+    const bulkRow = document.getElementById('bsBulkRow');
+    if (bulkRow) bulkRow.style.display = mode === 'none' ? 'none' : 'grid';
+    const totalInput = document.getElementById('bsTotalCost');
+    if (totalInput && totalInput.parentElement) totalInput.parentElement.style.display = mode === 'bulk' ? 'block' : 'none';
+    document.querySelectorAll('.bs-item-cost').forEach(el => {
+      el.style.display = mode === 'per_item' ? 'block' : 'none';
+    });
+  }
+
+  async function submitBatchShip(carrierLabel) {
+    const checked = [...document.querySelectorAll('.bs-chk:checked')].map(el => el.value);
+    if (!checked.length) return showToast('حداقل یک بسته را انتخاب کنید.');
+
+    const costMode = document.getElementById('bsCostMode').value;
+    const totalActualCost = Number(document.getElementById('bsTotalCost').value) || 0;
+    const shippingPaidByAccount = document.getElementById('bsAccountId').value;
+    const shippedAt = document.getElementById('bsShippedAt').value.trim();
+    const note = document.getElementById('bsNote').value.trim();
+
+    const orders = checked.map(serial => ({
+      serial,
+      trackingCode: (document.querySelector(`.bs-track[data-serial="${serial}"]`)?.value || '').trim(),
+      actualShippingCost: Number(document.querySelector(`.bs-item-cost[data-serial="${serial}"]`)?.value) || 0
+    }));
+
+    closeModal();
+    try {
+      const res = await apiCall({
+        action: 'batch_ship',
+        orders, costMode, totalActualCost, shippingPaidByAccount, shippedAt, note, carrierLabel
+      }, 'در حال ثبت ارسال گروهی و هزینه پست...');
+      applyBootstrap(res.data);
+      // نمایش مودال کپی سریع پیام‌های همه مشتریان ارسال‌شده
+      openBatchMessagesModal(checked);
+    } catch (e) { showToast('❌ ' + e.message); }
+  }
+
+  function openBatchMessagesModal(serials) {
+    const items = serials.map(s => STATE.invoices.find(i => i.serial === s)).filter(Boolean);
+    if (!items.length) return showToast('✅ ارسال گروهی ثبت شد.');
+    openModal(`
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; color:var(--success);">✅ ${toFaDigits(items.length)} بسته ارسال شد!</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal()">بستن</button>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">برای ارسال سریع کد رهگیری به هر مشتری، روی دکمه کپی بزنید:</div>
+      ${items.map(inv => `
+        <div class="item-row" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="font-size:12px;">
+            <strong>${inv.buyerName || '—'}</strong> (${toFaDigits(inv.serial)})<br/>
+            <span dir="ltr" style="color:var(--muted);">${inv.trackingCode || 'بدون کد'}</span>
+          </div>
+          <button class="btn btn-primary btn-sm" style="width:auto;" onclick="openCustomerTrackModal('${inv.serial}')">💬 کپی پیام</button>
+        </div>
+      `).join('')}
+    `);
+  }
+
+  async function triggerShippingDelayAlert() {
+    try {
+      const res = await apiCall({ action: 'send_shipping_delay_alert' }, 'در حال بررسی بسته‌های تأخیردار...');
+      showToast(res.count > 0 ? `⚠️ ${res.message}` : `✅ ${res.message}`);
     } catch (e) { showToast('❌ ' + e.message); }
   }
 
