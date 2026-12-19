@@ -1,9 +1,17 @@
 <!DOCTYPE html>
-<!-- Ronaki Management Panel v3.4 (Shipping & Fulfillment Queue) -->
+<!-- Ronaki Management Panel v3.6 (WebApp PWA + Android APK + Login Code) -->
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#16382a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="روناکی" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <title>پنل مدیریتی و شراکت روناکی</title>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -381,6 +389,103 @@
       font-size: 12.5px; z-index: 300; display: none; max-width: 90%; text-align: center;
     }
 
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
+    .logout-btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 16px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+    .logout-btn:active { opacity: 0.75; }
+
+    /* ============ صفحه ورود با کد اختصاصی (نسخه وب‌اپ و اندروید APK) ============ */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(155deg, #16382a 0%, #13384d 100%);
+      z-index: 190;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    #loginScreen.show { display: flex; }
+    .login-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 370px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.28);
+      text-align: center;
+    }
+    .login-logo {
+      height: 64px;
+      width: auto;
+      object-fit: contain;
+      margin-bottom: 8px;
+    }
+    .login-card h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      color: var(--primary);
+    }
+    .login-card p.sub {
+      margin: 0 0 18px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .login-input-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .login-input-wrap input {
+      text-align: center;
+      font-size: 17px;
+      letter-spacing: 3px;
+      font-weight: 700;
+      padding: 12px 42px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+    }
+    .login-eye-btn {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px 6px;
+      color: var(--muted);
+    }
+    .login-err {
+      display: none;
+      background: #fdecec;
+      color: var(--danger);
+      border: 1px solid #f5c2c2;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+    .pwa-install-btn {
+      display: none;
+      width: 100%;
+      margin-top: 10px;
+      background: #eef5f1;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
     /* ============ قالب‌های چاپی مخفی (فاکتور رسمی + گزارش تطبیق امانی) ============ */
     #invoice-render-wrapper, #report-render-wrapper {
       position: fixed;
@@ -452,8 +557,31 @@
 <body>
 
 <div class="topbar">
-  <div><h1>پنل مدیریتی روناکی <small style="font-size:10.5px; opacity:0.75; font-weight:400;">v3.4</small></h1></div>
-  <div id="userBadge" class="user-badge">در حال اتصال...</div>
+  <div><h1>پنل مدیریتی روناکی <small style="font-size:10.5px; opacity:0.75; font-weight:400;">v3.6</small></h1></div>
+  <div class="topbar-right">
+    <div id="userBadge" class="user-badge">در حال اتصال...</div>
+    <button id="webLogoutBtn" class="logout-btn" type="button" onclick="logoutWebApp()">خروج</button>
+  </div>
+</div>
+
+<!-- صفحه ورود با کد اختصاصی (وب‌اپ و اندروید APK) -->
+<div id="loginScreen">
+  <div class="login-card">
+    <img src="logo.png" alt="RONAKI" class="login-logo" onerror="this.style.display='none'" />
+    <h2>سامانه مدیریتی روناکی</h2>
+    <p class="sub">برای ورود در نسخه وب‌اپ و اندروید، کد ورود اختصاصی خود را وارد کنید</p>
+    <div id="loginErrBox" class="login-err"></div>
+    <div class="login-input-wrap">
+      <input id="loginCodeInput" type="password" dir="ltr" inputmode="text" autocomplete="current-password"
+             placeholder="کد ورود" onkeydown="if(event.key==='Enter') submitWebLogin()" />
+      <button type="button" class="login-eye-btn" onclick="toggleLoginCodeVisibility()" title="نمایش/مخفی کردن">👁</button>
+    </div>
+    <button class="btn btn-primary" type="button" onclick="submitWebLogin()" style="padding:12px; font-size:14px;">🔐 ورود به پنل</button>
+    <button id="pwaInstallBtn" class="btn pwa-install-btn" type="button" onclick="triggerPwaInstall()">📲 نصب روی صفحه اصلی گوشی (اپلیکیشن)</button>
+    <div style="font-size:11px; color:var(--muted); margin-top:14px;">
+      کد ورود هر عضو توسط مدیر از بخش <strong>کاربران</strong> تنظیم می‌شود
+    </div>
+  </div>
 </div>
 
 <div id="toast" class="toast"></div>
@@ -1029,9 +1157,9 @@
   <!-- ==================== تب ۵: مدیریت کاربران و نقش‌ها ==================== -->
   <div id="tab-users" class="tab-pane">
     <div class="card">
-      <div class="card-title"><span>افزودن / ویرایش کاربر و نقش</span></div>
+      <div class="card-title"><span>افزودن / ویرایش کاربر و کد ورود</span></div>
       <div class="grid-2">
-        <div class="field"><label>آیدی عددی تلگرام (از @userinfobot)</label><input id="uTgId" type="text" dir="ltr" placeholder="123456789" /></div>
+        <div class="field"><label>آیدی تلگرام (یا شناسه دلخواه برای وب/اپ)</label><input id="uTgId" type="text" dir="ltr" placeholder="123456789 یا web-1" /></div>
         <div class="field"><label>نام و نام خانوادگی</label><input id="uName" type="text" placeholder="مثلاً: رضا محمدی" /></div>
       </div>
       <div class="grid-2">
@@ -1043,6 +1171,13 @@
             <option value="operator">اپراتور (فاکتور، امانی، موجودی، هزینه)</option>
             <option value="admin">مدیر / شریک (دسترسی کامل و تسویه شراکت)</option>
           </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>کد ورود اختصاصی (برای نسخه وب‌اپ و اندروید APK — حداقل ۴ کاراکتر)</label>
+        <div style="display:flex; gap:6px;">
+          <input id="uLoginCode" type="text" dir="ltr" placeholder="مثلاً 482915" style="flex:1;" />
+          <button class="btn btn-outline btn-sm" type="button" onclick="generateRandomLoginCode()">🎲 ساخت کد</button>
         </div>
       </div>
       <button class="btn btn-primary" type="button" onclick="saveUserForm()">ذخیره کاربر</button>
@@ -1406,19 +1541,134 @@
     return g.join(' و ') + ' ریال';
   }
 
+  // ================= احراز هویت دوحالته (تلگرام + وب‌اپ/اندروید با کد ورود) =================
+  const WEB_TOKEN_KEY = 'ronaki_web_token_v1';
+  let deferredPwaPrompt = null;
+
+  function isTelegramMode() {
+    return !!(tg && tg.initData);
+  }
+
+  function getStoredWebToken() {
+    try { return localStorage.getItem(WEB_TOKEN_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function setStoredWebToken(tok) {
+    try {
+      if (tok) localStorage.setItem(WEB_TOKEN_KEY, tok);
+      else localStorage.removeItem(WEB_TOKEN_KEY);
+    } catch (e) {}
+  }
+
+  function showLoginScreen(errMsg = '') {
+    hideLoading();
+    const scr = document.getElementById('loginScreen');
+    const errEl = document.getElementById('loginErrBox');
+    if (errMsg) {
+      errEl.textContent = errMsg;
+      errEl.style.display = 'block';
+    } else {
+      errEl.style.display = 'none';
+    }
+    scr.classList.add('show');
+    document.getElementById('userBadge').textContent = 'در انتظار ورود';
+    document.getElementById('webLogoutBtn').style.display = 'none';
+    setTimeout(() => {
+      const inp = document.getElementById('loginCodeInput');
+      if (inp) inp.focus();
+    }, 150);
+  }
+
+  function hideLoginScreen() {
+    document.getElementById('loginScreen').classList.remove('show');
+    document.getElementById('loginErrBox').style.display = 'none';
+    document.getElementById('loginCodeInput').value = '';
+    document.getElementById('webLogoutBtn').style.display = isTelegramMode() ? 'none' : 'inline-block';
+  }
+
+  function toggleLoginCodeVisibility() {
+    const inp = document.getElementById('loginCodeInput');
+    if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  async function submitWebLogin() {
+    const code = toEnDigits(document.getElementById('loginCodeInput').value).trim();
+    if (!code || code.length < 4) {
+      showLoginScreen('کد ورود باید حداقل ۴ کاراکتر باشد.');
+      return;
+    }
+    try {
+      const res = await apiCall({ action: 'login_with_code', loginCode: code }, 'در حال بررسی کد ورود...');
+      if (res.webToken) setStoredWebToken(res.webToken);
+      hideLoginScreen();
+      applyBootstrap(res.data);
+      showToast('✅ خوش آمدید ' + (res.data.currentUser ? res.data.currentUser.name : ''));
+    } catch (err) {
+      showLoginScreen(err.message);
+    }
+  }
+
+  function logoutWebApp() {
+    if (!confirm('از حساب کاربری خارج شوید؟')) return;
+    setStoredWebToken('');
+    STATE.currentUser = null;
+    showLoginScreen('');
+  }
+
+  // ثبت رویداد نصب PWA روی اندروید / دسکتاپ
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+    const btn = document.getElementById('pwaInstallBtn');
+    if (btn) btn.style.display = 'inline-flex';
+  });
+
+  async function triggerPwaInstall() {
+    if (!deferredPwaPrompt) return;
+    deferredPwaPrompt.prompt();
+    try { await deferredPwaPrompt.userChoice; } catch (e) {}
+    deferredPwaPrompt = null;
+    const btn = document.getElementById('pwaInstallBtn');
+    if (btn) btn.style.display = 'none';
+  }
+
+  // ثبت Service Worker برای قابلیت نصب PWA و ساخت APK
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
   // ================= ارتباط با سرور گوگل =================
   async function apiCall(payload, loadingMsg = 'در حال پردازش...') {
     showLoading(loadingMsg);
     try {
-      const initData = tg ? tg.initData : '';
-      if (!initData) throw new Error('لطفاً این مینی‌اپ را از داخل ربات تلگرام باز کنید.');
+      const reqBody = { ...payload };
+      if (payload.action !== 'login_with_code') {
+        if (isTelegramMode()) {
+          reqBody.initData = tg.initData;
+        } else {
+          const tok = getStoredWebToken();
+          if (!tok) {
+            showLoginScreen('');
+            throw new Error('لطفاً کد ورود را وارد کنید.');
+          }
+          reqBody.webToken = tok;
+        }
+      }
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...payload, initData })
+        body: JSON.stringify(reqBody)
       });
       const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'خطا در ارتباط با سرور');
+      if (!data.ok) {
+        if (data.authError && !isTelegramMode() && payload.action !== 'login_with_code') {
+          setStoredWebToken('');
+          showLoginScreen(data.error || 'نشست منقضی شده است؛ لطفاً مجدد کد ورود را وارد کنید.');
+        }
+        throw new Error(data.error || 'خطا در ارتباط با سرور');
+      }
       return data;
     } finally {
       hideLoading();
@@ -2057,12 +2307,17 @@
     showLoading('در حال ساخت پیش‌نمایش...');
     try {
       const canvas = await renderInvoiceToCanvas();
+      const dataUrl = canvas.toDataURL('image/png');
+      const serial = document.getElementById('invSerial').value.trim() || STATE.nextSerial;
       openModal(`
-        <div style="font-weight:700; margin-bottom:10px; display:flex; justify-content:space-between;">
+        <div style="font-weight:700; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <span>پیش‌نمایش فاکتور</span>
-          <button class="btn btn-sm btn-outline" onclick="closeModal()">بستن</button>
+          <div style="display:flex; gap:6px;">
+            <a class="btn btn-sm btn-success" href="${dataUrl}" download="Invoice-${serial}.png" style="text-decoration:none;">⬇️ دانلود عکس</a>
+            <button class="btn btn-sm btn-outline" onclick="closeModal()">بستن</button>
+          </div>
         </div>
-        <img src="${canvas.toDataURL('image/png')}" style="width:100%; border:1px solid #ddd; border-radius:6px;" />
+        <img src="${dataUrl}" style="width:100%; border:1px solid #ddd; border-radius:6px;" />
       `);
     } catch (err) { showToast('❌ ' + err.message); }
     finally { hideLoading(); }
@@ -3305,34 +3560,59 @@
   }
 
   // ================= بخش ۵: مدیریت کاربران =================
+  function generateRandomLoginCode() {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    document.getElementById('uLoginCode').value = code;
+  }
+
+  function fillUserEdit(telegramId) {
+    const u = STATE.users.find(x => String(x.telegramId) === String(telegramId));
+    if (!u) return;
+    document.getElementById('uTgId').value = u.telegramId || '';
+    document.getElementById('uName').value = u.name || '';
+    document.getElementById('uRoleTitle').value = u.roleTitle || '';
+    document.getElementById('uAccessLevel').value = u.accessLevel || 'staff';
+    document.getElementById('uLoginCode').value = u.loginCode || '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function renderUsers() {
     const levelLabel = { admin: 'مدیر / شریک', operator: 'اپراتور', staff: 'کارمند' };
     document.getElementById('usersList').innerHTML = STATE.users.map(u => `
-      <div class="item-row" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="item-row" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <div>
           <strong>${u.name}</strong> <span class="badge badge-ok">${u.roleTitle}</span>
-          <div style="font-size:11.5px; color:var(--muted);">آیدی: ${u.telegramId} • سطح: ${levelLabel[u.accessLevel] || u.accessLevel}</div>
+          <div style="font-size:11.5px; color:var(--muted); line-height:1.7;">
+            شناسه: <span dir="ltr">${u.telegramId}</span> • سطح: ${levelLabel[u.accessLevel] || u.accessLevel}<br/>
+            ${u.loginCode ? `🔑 کد ورود وب/اپ: <strong dir="ltr" style="color:var(--primary);">${u.loginCode}</strong>` : '🔒 بدون کد وب (فقط تلگرام)'}
+          </div>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="removeUser('${u.telegramId}')">حذف</button>
+        <div style="display:flex; gap:5px;">
+          <button class="btn btn-outline btn-sm" onclick="fillUserEdit('${u.telegramId}')">✏️ ویرایش</button>
+          <button class="btn btn-danger btn-sm" onclick="removeUser('${u.telegramId}')">حذف</button>
+        </div>
       </div>
     `).join('');
   }
 
   async function saveUserForm() {
-    const telegramId = document.getElementById('uTgId').value.trim();
+    const telegramId = toEnDigits(document.getElementById('uTgId').value).trim();
     const name = document.getElementById('uName').value.trim();
     const roleTitle = document.getElementById('uRoleTitle').value.trim();
-    if (!telegramId || !name || !roleTitle) return showToast('همه فیلدها را کامل کنید.');
+    const loginCode = toEnDigits(document.getElementById('uLoginCode').value).trim();
+    if (!telegramId || !name || !roleTitle) return showToast('شناسه، نام و عنوان نقش را کامل کنید.');
+    if (loginCode && loginCode.length < 4) return showToast('کد ورود باید حداقل ۴ کاراکتر باشد.');
     try {
       const res = await apiCall({
         action: 'save_user',
-        targetUser: { telegramId, name, roleTitle, accessLevel: document.getElementById('uAccessLevel').value, active: true }
+        targetUser: { telegramId, name, roleTitle, accessLevel: document.getElementById('uAccessLevel').value, active: true, loginCode }
       }, 'در حال ذخیره کاربر...');
       document.getElementById('uTgId').value = '';
       document.getElementById('uName').value = '';
       document.getElementById('uRoleTitle').value = '';
+      document.getElementById('uLoginCode').value = '';
       applyBootstrap(res.data);
-      showToast('✅ کاربر ذخیره شد.');
+      showToast('✅ کاربر و کد ورود ذخیره شد.');
     } catch (e) { showToast('❌ ' + e.message); }
   }
 
@@ -3819,14 +4099,23 @@
     } catch (e) { showToast('❌ ' + e.message); }
   }
 
-  // ================= شروع خودکار =================
+  // ================= شروع خودکار (تلگرام + وب‌اپ + اندروید APK) =================
   (async function init() {
+    if (!isTelegramMode() && !getStoredWebToken()) {
+      showLoginScreen('');
+      return;
+    }
     try {
       const res = await apiCall({ action: 'get_bootstrap' }, 'در حال اتصال به سرور روناکی...');
+      hideLoginScreen();
       applyBootstrap(res.data);
     } catch (err) {
-      document.getElementById('userBadge').textContent = 'عدم اتصال';
-      openModal(`<h3 style="color:var(--danger); margin-top:0;">خطا در اتصال</h3><p>${err.message}</p>`);
+      if (!isTelegramMode()) {
+        showLoginScreen(err.message);
+      } else {
+        document.getElementById('userBadge').textContent = 'عدم اتصال';
+        openModal(`<h3 style="color:var(--danger); margin-top:0;">خطا در اتصال</h3><p>${err.message}</p>`);
+      }
     }
   })();
 </script>
